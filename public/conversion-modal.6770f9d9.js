@@ -4,6 +4,8 @@
  * Non-blocking, no overlay. Accessible (Escape, aria).
  */
 (function () {
+  // Site-wide off; use ?showConversionModal=1 to preview, or set ENABLED = true.
+  var ENABLED = false;
   var STORAGE_KEY = 'conversionModalDismissed';
   var VISIT_START_KEY = 'conversionModalVisitStart';
   var DELAY_MS = 10000;
@@ -99,6 +101,7 @@
   }
 
   function run() {
+    if (!ENABLED && !isForceShowRequested()) return;
     if (!shouldShow()) return;
 
     var modal = createModal();

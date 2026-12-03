@@ -172,6 +172,7 @@
   list.className = "side-nav__list";
 
   const labels = [];
+  const links = [];
 
   PAGES.forEach((page, index) => {
     const item = document.createElement("li");
@@ -194,6 +195,7 @@
     link.addEventListener("mouseenter", function () {
       playHover();
     });
+    links.push(link);
     link.addEventListener("click", function (event) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       if (index === activeIndex) {
@@ -204,20 +206,27 @@
       event.preventDefault();
       try {
         sessionStorage.setItem(ORIGIN_KEY, String(activeIndex));
+        sessionStorage.setItem("side-nav-vt", String(Date.now()));
+        sessionStorage.setItem("side-nav-dir", index > activeIndex ? "down" : "up");
       } catch (error) {
         /* storage blocked — still navigate */
       }
       const go = function () {
+        try {
+          sessionStorage.setItem("side-nav-settled", "1");
+        } catch (error) {
+          /* ignore */
+        }
         window.location.href = page.href;
       };
-      let left = false;
-      const goOnce = function () {
-        if (left) return;
-        left = true;
-        go();
+      let started = false;
+      const start = function () {
+        if (started) return;
+        started = true;
+        playDeparture(index, go);
       };
-      playTick().then(goOnce);
-      window.setTimeout(goOnce, TICK_HOLD_MS);
+      playTick().then(start);
+      window.setTimeout(start, TICK_HOLD_MS);
     });
   });
 
@@ -437,8 +446,8 @@
     label.style.color = "";
   }
 
-  function shimmerActive(delay) {
-    const label = labels[activeIndex];
+  function shimmerActive(delay, index) {
+    const label = labels[index == null ? activeIndex : index];
     if (!label || reduceMotion || typeof label.animate !== "function") return;
     clearShimmer(label);
     label.style.backgroundImage =
@@ -465,6 +474,113 @@
       animation.cancel();
     };
   }
+
+  function markActive(index) {
+    links.forEach(function (link, i) {
+      const on = i === index;
+      link.classList.toggle("is-active", on);
+      if (on) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  function placeSettled(index) {
+    labels.forEach(function (label, i) {
+      placeLabel(label, i === index ? 10 : 0);
+    });
+    markActive(index);
+    if (index < 0) {
+      dot.hidden = true;
+      return;
+    }
+    dot.hidden = false;
+    dot.classList.remove("is-travelling");
+    dot.style.transform = "translate(0px, " + rowY(index) + "px)";
+  }
+
+  function playDeparture(targetIndex, done) {
+    let left = false;
+    const finish = function () {
+      if (left) return;
+      left = true;
+      dot.classList.remove("is-travelling");
+      done();
+    };
+    if (reduceMotion || activeIndex < 0 || targetIndex < 0 || typeof dot.animate !== "function") {
+      placeSettled(targetIndex);
+      finish();
+      return;
+    }
+
+    links.forEach(function (link) {
+      link.style.transition = "none";
+    });
+    markActive(targetIndex);
+    if (list.offsetWidth) list.getBoundingClientRect();
+    links.forEach(function (link) {
+      link.style.transition = "";
+    });
+    const startY = rowY(activeIndex);
+    const targetY = rowY(targetIndex);
+    dot.hidden = false;
+    dot.style.willChange = "transform";
+    dot.style.transform = "translate(0px, " + startY + "px)";
+
+    const returning = sampleLabel(10, 0, 900, 45);
+    const arriving = sampleLabel(0, 10, 1000, 60);
+    const flight = sampleDot(startY, targetY, arcOffset(Math.abs(targetIndex - activeIndex)));
+    const hold = Math.max(
+      flight.duration,
+      returning.duration,
+      DOT_IMPACT_MS + arriving.duration,
+      DOT_IMPACT_MS + 640
+    );
+    window.setTimeout(finish, hold);
+
+    requestAnimationFrame(function (now) {
+      dot.classList.add("is-travelling");
+      playMotion(labels[activeIndex], returning.frames, returning.duration, 0, now);
+      playMotion(labels[targetIndex], arriving.frames, arriving.duration, DOT_IMPACT_MS, now);
+      shimmerActive(DOT_IMPACT_MS, targetIndex);
+      playMotion(dot, flight.frames, flight.duration, 0, now);
+    });
+  }
+
+  function readFlag(key) {
+    try {
+      return sessionStorage.getItem(key);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function clearFlag(key) {
+    try {
+      sessionStorage.removeItem(key);
+    } catch (error) {
+      /* ignore */
+    }
+  }
+
+  function tagNavTransition(event) {
+    if (!event.viewTransition) return;
+    const started = Number(readFlag("side-nav-vt"));
+    if (!Number.isFinite(started) || Date.now() - started > 4000) {
+      event.viewTransition.skipTransition();
+      return;
+    }
+    const dir = readFlag("side-nav-dir") === "up" ? "nav-up" : "nav-down";
+    if (event.viewTransition.types && typeof event.viewTransition.types.add === "function") {
+      event.viewTransition.types.add(dir);
+    }
+  }
+
+  window.addEventListener("pageswap", tagNavTransition);
+  window.addEventListener("pagereveal", function (event) {
+    tagNavTransition(event);
+    clearFlag("side-nav-vt");
+    clearFlag("side-nav-dir");
+  });
 
   function playArrival(originIndex) {
     const travelled =
@@ -512,10 +628,16 @@
 
   function boot() {
     const origin = readOrigin();
+    const settled = readFlag("side-nav-settled") === "1";
+    clearFlag("side-nav-settled");
     try {
       if (activeIndex >= 0) sessionStorage.setItem(ORIGIN_KEY, String(activeIndex));
     } catch (error) {
       /* ignore */
+    }
+    if (settled) {
+      placeSettled(activeIndex);
+      return;
     }
     playArrival(origin);
   }

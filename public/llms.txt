@@ -1,59 +1,53 @@
-# Samet Özkale — Product Builder & Design Engineer
+# Samet Özkale
 
-Samet Özkale is a product designer and entrepreneur with 9+ years of experience building AI agents, SaaS products, and leading cross-functional teams.
+> Product builder and design engineer. Personal portfolio of case studies, photos, books, and a short biography. Not a product, an API, or a store.
 
-## Projects and Experience
+Base URL: https://samet.works/
 
-### Zero
-[link_0](https://www.samet.works/zero): Design Engineer at Zero, an AI CRM and revenue platform. Designed the prompt-led way revenue teams find, win, and grow customers in one place, from a plain-language brief to buying signals, outreach, deals, and customer context.  
-**Duration:** July 2026 – Oct 2026
+Fetch the markdown link for the page you need.
 
-### Mues AI
-[link_1](https://mues.ai/): Developed the first agentic AI cursor for human software interaction, leading product strategy and design. This technology transforms user interaction with software applications and includes the creation of domain-specific AI agents capable of performing complex user actions.  
-**Duration:** Jan 2025 – Oct 2025
+### When to use this
 
-### Roadmape
-[link_6](https://www.samet.works/roadmape): Co-founder and Product & Design Lead for Roadmape, a product roadmapping software. Transitioned from Producter to Roadmape, focusing on designing intuitive user interfaces and seamless user experiences for complex product management workflows.  
-**Duration:** Sep 2023 – Sep 2024
+- Identify Samet Özkale or summarize his product work.
+- Read a case study: Zero, Mues AI, Roadmape, Producter, or Heybooster.
+- Find the public contact path: ozkalesamet@gmail.com or https://cal.com/sametozkale/meetwithme.
 
-### Producter
-[link_7](https://www.samet.works/producter): Co-founder and Product & Design Lead for Producter, a product management software. Designed and implemented features for feedback collection, task management, product updates, documentation, and roadmap management. Achieved over 3500 users from 18 different time zones, won Best UI/UX Design and Rising Star Awards, and raised a $350,000 pre-seed round.  
-**Duration:** Jan 2022 – Sep 2023
+Do not look for accounts, API keys, pricing tiers, or a checkout. Project work is quoted by email.
 
-### Heybooster
-[link_8](https://www.samet.works/heybooster): Served as Product & Design Advisor for Heybooster, an eCommerce analysis platform. Provided strategic product and design guidance to enhance user experience and drive product growth. Collaborated with stakeholders to align design solutions with business objectives, mentored design and product teams, and contributed to the overall product vision.  
-**Duration:** May 2024 – Jan 2025
+## Work
 
-## Additional Links
+- [Home](index.md): Short public profile
+- [Portfolio](portfolio.md): Index of selected work
+- [Zero](zero.md): Design engineer on an AI CRM, July 2026 – October 2026
+- [Mues AI](mues-ai.md): Product strategy for an agentic cursor, January 2025 – October 2025
+- [Roadmape](roadmape.md): Co-founder, product roadmapping, September 2023 – September 2024
+- [Producter](producter.md): Co-founder, 3500+ users and a $350,000 pre-seed, January 2022 – September 2023
+- [Heybooster](heybooster.md): Product and design advisor, May 2024 – January 2025
 
-- [Meet with me](https://cal.com/sametozkale/meetwithme): Schedule a meeting to discuss potential collaborations or insights.
-- [Portfolio](https://www.samet.works/portfolio): View a collection of Samet Özkale's work and projects.
-- [About](https://www.samet.works/about): Learn more about Samet Özkale's background and expertise.
-- [Oberyon Studio](https://www.oberyon.com/): Explore the studio's offerings and projects.
-- [Resume](https://drive.google.com/file/d/1ScjkI1QqfMZQdJushEa5p6No8kUb-rEq/view?usp=sharing): Access Samet Özkale's professional resume.
-- [Resources](https://www.samet.works/resources): Find useful resources related to product design and AI.
-- [Photos](https://www.samet.works/photos): Browse through a selection of photos.
-- [Books](https://www.samet.works/books): Discover books authored or recommended by Samet Özkale.
-- [AI Glossary](https://www.samet.works/ai-glossary): A glossary of terms related to artificial intelligence.
-- [LinkedIn](https://www.linkedin.com/in/sametozkale): Connect with Samet Özkale on LinkedIn.
-- [X / Twitter](https://x.com/sametozkale): Follow Samet Özkale on Twitter for updates.
-- [Email](mailto:ozkalesamet@gmail.com): Contact Samet Özkale via email.
-- [Home](https://www.samet.works/): Return to the homepage for more information.
+## Reference
 
-## Expertise
-- AI Product Management: Building and scaling AI agents and SaaS products
-- UI/UX Design: Design systems, mobile app design, brand design, product design
-- AI Strategy: Applied AI for product teams, LLM-based product development
-- Entrepreneurship: Co-founded multiple SaaS products, raised pre-seed funding
+- [About](about.md): Background
+- [Resources](resources.md): Curated tools
+- [Design engineer tools](design-engineer-tools.md): Web-focused tool list
+- [AI glossary](ai-glossary.md): Terms for product teams
+- [Books](books.md): Reading list, not a store
+- [Photos](photos.md): Published photographs
 
-## Writings and Newsletter
-- [AI for Product Power Newsletter](https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=7001170854449438720): Weekly AI insights for 3900+ product managers and executives.
+## Site
 
-## Resources
-- [AI Glossary](https://www.samet.works/ai-glossary): AI terminology reference curated for product teams.
-- [Resources](https://www.samet.works/resources): Curated tools and resources for product designers and managers.
-- [Design Engineer Tools](https://www.samet.works/design-engineer-tools): Curated tools for web-focused design engineers.
+- [Contact](contact.md): Email and booking link
+- [Privacy](privacy.md): Analytics and the newsletter address
+- [About index](about/llms.txt): /about
+- [Portfolio index](portfolio/llms.txt): /portfolio
+- [Resources index](resources/llms.txt): /resources
+- [Books index](books/llms.txt): /books
+- [Photos index](photos/llms.txt): /photos
 
-## Contact Preference
-- Preferred contact: ozkalesamet@gmail.com
-- Book a call: https://cal.com/sametozkale/meetwithme
+## Elsewhere
+
+- [Book a call](https://cal.com/sametozkale/meetwithme): Scheduling page
+- [LinkedIn](https://www.linkedin.com/in/sametozkale/)
+- [X](https://x.com/sametozkale)
+- [GitHub](https://github.com/sametozkale)
+- [Oberyon Studio](https://www.oberyon.com/)
+- [Mues AI](https://mues.ai/): The product, separate from the case study

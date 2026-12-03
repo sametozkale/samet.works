@@ -17,7 +17,21 @@ const { google } = require("googleapis");
 // Node.js 18+ has built-in fetch, no need for node-fetch
 
 const app = express();
+let agentSurface = null;
 const PORT = process.env.PORT || 3000;
+const GOOGLE_SITE_VERIFICATION = (process.env.GOOGLE_SITE_VERIFICATION || "").trim();
+
+function injectGoogleSiteVerification(html) {
+  if (!GOOGLE_SITE_VERIFICATION) return html;
+  if (/google-site-verification/i.test(html)) return html;
+  const safe = GOOGLE_SITE_VERIFICATION.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const tag = '<meta name="google-site-verification" content="' + safe + '" />';
+  if (/<meta charset="UTF-8"\s*\/?>/i.test(html)) {
+    return html.replace(/(<meta charset="UTF-8"\s*\/?>)/i, "$1\n    " + tag);
+  }
+  return html.replace("</head>", "    " + tag + "\n  </head>");
+}
+
 
 // Compression middleware (gzip/brotli)
 app.use(compression({
@@ -167,7 +181,7 @@ app.get("/api/resources", async (req, res) => {
     res.json(resources);
   } catch (err) {
     console.error("Error reading resources:", err.message);
-    res.status(500).json({ error: "Failed to load resources" });
+    res.status(500).json({ error: "Failed to load resources", code: "resources_unavailable", hint: "Retry. The list is also described at https://samet.works/docs." });
   }
 });
 
@@ -179,7 +193,7 @@ app.get("/api/design-engineer-tools", async (req, res) => {
     res.json(tools);
   } catch (err) {
     console.error("Error reading design engineer tools:", err.message);
-    res.status(500).json({ error: "Failed to load design engineer tools" });
+    res.status(500).json({ error: "Failed to load design engineer tools", code: "tools_unavailable", hint: "Retry. See https://samet.works/docs." });
   }
 });
 
@@ -231,7 +245,7 @@ app.get("/api/writings", async (req, res) => {
     res.json(writingsToReturn);
   } catch (error) {
     console.error("Error in /api/writings:", error);
-    res.status(500).json({ error: "Failed to load writings" });
+    res.status(500).json({ error: "Failed to load writings", code: "writings_unavailable", hint: "Retry. See https://samet.works/docs." });
   }
 });
 
@@ -436,7 +450,7 @@ app.get("/api/stock-quote", async (req, res) => {
   const symbol = String(req.query.symbol || STOCK_DEFAULT_SYMBOL)
     .toUpperCase()
     .replace(/[^A-Z0-9.^-]/g, "");
-  if (!symbol) return res.status(400).json({ error: "Missing symbol" });
+  if (!symbol) return res.status(400).json({ error: "Missing symbol", code: "missing_symbol", hint: "Pass ?symbol=NVDA or omit the parameter to use the default." });
 
   res.setHeader("Cache-Control", "public, max-age=300");
   const now = Date.now();
@@ -479,7 +493,7 @@ const ITUNES_TTL_MS = 24 * 60 * 60 * 1000;
 
 app.get("/api/track-preview", async (req, res) => {
   const id = String(req.query.id || "").replace(/[^0-9]/g, "");
-  if (!id) return res.status(400).json({ error: "Missing id" });
+  if (!id) return res.status(400).json({ error: "Missing id", code: "missing_id", hint: "Pass a numeric iTunes track id as ?id=." });
 
   res.setHeader("Cache-Control", "public, max-age=3600");
   const cached = iTunesCache.get(id);
@@ -522,7 +536,7 @@ app.post("/api/submit-email", async (req, res) => {
     const { email } = req.body;
 
     if (!email || !email.includes("@") || !email.includes(".")) {
-      return res.status(400).json({ error: "Invalid email format" });
+      return res.status(400).json({ error: "Invalid email format", code: "invalid_email", hint: "Send JSON { \"email\": \"name@example.com\" }." });
     }
 
     // Google Sheets configuration
@@ -572,6 +586,17 @@ app.post("/api/submit-email", async (req, res) => {
   }
 });
 
+agentSurface = require("./agent-surface")(app, {
+  root: __dirname,
+  googleSiteVerification: GOOGLE_SITE_VERIFICATION,
+  sendHtml,
+  readers: {
+    writings: readWritingsFile,
+    resources: readResourcesFile,
+    tools: readDesignEngineerToolsFile,
+  },
+});
+
 // ============================================
 // PAGE ROUTES - HTML pages
 // ============================================
@@ -585,11 +610,23 @@ function etagMatches(header, etag) {
 }
 
 function sendHtml(req, res, filePath, statusCode) {
-  const body = fsSync.readFileSync(filePath);
+  if (agentSurface && agentSurface.prefersMarkdown(req)) {
+    return agentSurface.sendPageMarkdown(req, res, filePath);
+  }
+  let html = fsSync.readFileSync(filePath, "utf8");
+  html = injectGoogleSiteVerification(html);
+  if (agentSurface) html = agentSurface.inject(html, filePath);
+  const body = Buffer.from(html);
   const etag = '"' + crypto.createHash("sha1").update(body).digest("hex") + '"';
   res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
   res.setHeader("ETag", etag);
   res.setHeader("Content-Type", "text/html; charset=utf-8");
+  if (agentSurface) {
+    const route = agentSurface.routeForFile(filePath);
+    agentSurface.setDiscoveryHeaders(res, route ? agentSurface.markdownUrlForRoute(route) : "/index.md");
+  } else {
+    res.setHeader("Vary", "Accept, Accept-Encoding");
+  }
   if (etagMatches(req.headers["if-none-match"], etag)) {
     res.status(304).end();
     return;
@@ -654,6 +691,27 @@ app.get("/ai-glossary", (req, res) => {
 
 app.get("/portfolio", (req, res) => {
   sendHtml(req, res, path.join(__dirname, "portfolio.html"));
+});
+
+app.get("/contact", (req, res) => {
+  sendHtml(req, res, path.join(__dirname, "contact.html"));
+});
+
+app.get("/privacy", (req, res) => {
+  sendHtml(req, res, path.join(__dirname, "privacy.html"));
+});
+
+// Google Search Console HTML file verification (place file in site root)
+app.get(/^\/google[0-9a-f]+\.html$/i, (req, res) => {
+  const name = req.path.slice(1);
+  let filePath = path.join(__dirname, name);
+  if (!fsSync.existsSync(filePath)) {
+    filePath = path.join(__dirname, "public", name);
+    if (!fsSync.existsSync(filePath)) {
+      return res.status(404).send("Not found");
+    }
+  }
+  res.type("html").send(fsSync.readFileSync(filePath, "utf8"));
 });
 
 // Sitemap route
@@ -736,7 +794,17 @@ app.use(express.static(path.join(__dirname, "public"), {
 // ============================================
 
 app.use((req, res) => {
-  res.redirect("/404");
+  if (req.path.startsWith("/api")) {
+    return res.status(404).json({
+      error: "No API endpoint at " + req.path,
+      code: "not_found",
+      hint: "See https://samet.works/openapi.json for the public endpoints.",
+    });
+  }
+  if (agentSurface && agentSurface.prefersMarkdown(req)) {
+    return agentSurface.sendPageMarkdown(req, res, path.join(__dirname, "404.html"));
+  }
+  sendHtml(req, res, path.join(__dirname, "404.html"), 404);
 });
 
 // ============================================

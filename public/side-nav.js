@@ -783,3 +783,30 @@
     mountCaseVideos();
   }
 })();
+
+
+
+(function () {
+  var query = window.matchMedia("(max-width: 640px)");
+
+  function mount() {
+    if (!query.matches || !document.body) return;
+    var root = document.getElementById("mobile-gooey-root");
+    if (!root) {
+      root = document.createElement("div");
+      root.id = "mobile-gooey-root";
+      document.body.appendChild(root);
+    }
+    if (document.querySelector("script[data-mobile-gooey]")) return;
+    var script = document.createElement("script");
+    script.src = "/mobile-gooey-nav.js?v=5";
+      script.setAttribute("data-mobile-gooey", "");
+    document.body.appendChild(script);
+  }
+
+  if (!query.matches) {
+    if (query.addEventListener) query.addEventListener("change", mount);
+    return;
+  }
+  mount();
+})();

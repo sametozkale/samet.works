@@ -439,11 +439,19 @@ a:hover {
   transform: translateY(-1px);
 }
 
+@media (max-width: 640px) {
+  .services-grid {
+    gap: 8px !important;
+  }
+}
+
 /* Open Source Project Card Styles */
 .opensource-projects-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  width: 100%;
+  min-width: 0;
 }
 
 .opensource-card:has(.pi) {
@@ -454,12 +462,34 @@ a:hover {
 
 @media (max-width: 640px) {
   .opensource-projects-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .opensource-card:has(.pi) {
     grid-column: auto;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: auto;
+    min-height: 220px;
+    overflow: hidden;
+  }
+
+  .opensource-card .pi-stack {
+    max-width: 100%;
+  }
+
+  .opensource-card .pi-toolbar {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 10px;
+    gap: 4px;
+  }
+
+  .opensource-card .pi-toolbar-left {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .opensource-card .pi-tool-label {
+    display: none;
   }
 }
 
@@ -468,6 +498,8 @@ a:hover {
   display: flex;
   flex-direction: column;
   aspect-ratio: 4 / 3;
+  min-width: 0;
+  max-width: 100%;
   background-color: #fff;
   border: 1px solid #f4f4f4;
   border-radius: 16px;
@@ -479,6 +511,19 @@ a:hover {
   position: absolute;
   inset: 0;
   z-index: 1;
+}
+
+@media (max-width: 640px) {
+  .opensource-card-hit {
+    z-index: 40;
+  }
+
+  .opensource-card .snb,
+  .opensource-card .so,
+  .opensource-card .pi,
+  .opensource-card .so-track input[type="range"] {
+    pointer-events: none;
+  }
 }
 
 .opensource-stage {
@@ -503,6 +548,13 @@ a:hover {
   justify-content: center;
   overflow: visible;
   padding: 14px 56px;
+}
+
+@media (max-width: 640px) {
+  .opensource-stage.is-prompt {
+    padding: 12px 14px;
+    overflow: hidden;
+  }
 }
 
 .opensource-card:has(.pi) {
@@ -1218,7 +1270,7 @@ html.so-dragging * {
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  display: flex;
+  display: none !important;
   align-items: center;
   gap: 1px;
   background: white;
@@ -1420,7 +1472,13 @@ html.so-dragging * {
 }
 
 @media (max-width: 640px) {
-  body:has(.bottom-nav) .side-nav {
+  .side-nav {
+    display: none !important;
+  }
+}
+
+@media (min-width: 641px) {
+  #mobile-gooey-root {
     display: none !important;
   }
 }

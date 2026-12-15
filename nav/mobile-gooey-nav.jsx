@@ -15,9 +15,11 @@ const BUTTON = 36;
 const PILL = 132;
 const STEP = 58;
 const STAGE_W = 200;
-const STAGE_H = BUTTON + PAGES.length * STEP + 12;
+// Room under the circle so the gooey stroke and shadow are not clipped by the SVG edge.
+const BLEED = 20;
+const STAGE_H = BUTTON + PAGES.length * STEP + 12 + BLEED;
 const ORIGIN_LEFT = (STAGE_W - BUTTON) / 2;
-const ORIGIN_TOP = STAGE_H - BUTTON;
+const ORIGIN_TOP = STAGE_H - BUTTON - BLEED;
 const CENTER_SHIFT = (PILL - BUTTON) / 2;
 const MOVE = { duration: 480, ease: "cubic-bezier(0.22, 1, 0.36, 1)" };
 
@@ -54,7 +56,7 @@ function Menu() {
         #mobile-gooey-root {
           position: fixed;
           left: 50%;
-          bottom: 24px;
+          bottom: calc(24px - ${BLEED}px);
           z-index: 1000;
           width: ${STAGE_W}px;
           height: ${STAGE_H}px;

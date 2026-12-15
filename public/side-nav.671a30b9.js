@@ -799,7 +799,7 @@
     }
     if (document.querySelector("script[data-mobile-gooey]")) return;
     var script = document.createElement("script");
-    script.src = "/mobile-gooey-nav.js?v=5";
+    script.src = "/mobile-gooey-nav.js?v=6";
       script.setAttribute("data-mobile-gooey", "");
     document.body.appendChild(script);
   }

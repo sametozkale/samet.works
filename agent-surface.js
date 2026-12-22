@@ -96,7 +96,27 @@ A glossary of artificial-intelligence terms written for product teams.
 
 Tools Samet uses for web-focused design engineering.
 `,
-  "/design-engineering-tips": `## Reserve scrollbar space before a modal opens
+  "/design-engineering-tips": `## Double-clicking a button shouldn't highlight its text
+
+user-select: none on buttons and toggles stops double-click from selecting the label.
+
+## Make an accordion open smoothly at any height
+
+Animate grid-template-rows from 0fr to 1fr with a min-height: 0 inner wrapper—height: auto cannot tween.
+
+## Keep the page still while a dialog's list scrolls
+
+overscroll-behavior: contain on the dialog's scrollable list stops scroll chaining to the page behind at the list edges.
+
+## Let people finish typing before a field calls them wrong
+
+Style errors with :user-invalid instead of :invalid so borders appear after blur or submit, not mid-keystroke.
+
+## Let the message box grow with what you type
+
+field-sizing: content on the composer textarea replaces scrollHeight resize scripts; add max-height where long pastes should scroll inside the field.
+
+## Reserve scrollbar space before a modal opens
 
 html { scrollbar-gutter: stable; } keeps the scrollbar gutter when a modal sets overflow: hidden, so the page does not jump.
 

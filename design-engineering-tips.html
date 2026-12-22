@@ -1288,27 +1288,292 @@
           </div>
         </article>
 
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-23">
+            <h2 class="de-tip__title">Let the message box grow with what you type</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-23">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Chat and comment boxes often ship with a resize script: on every input, read <code class="code-chip">scrollHeight</code>, set an inline height, sometimes reset to <code class="code-chip">auto</code> first so the measurement is fresh. It works, but it is extra code and easy to get wrong with padding, fonts, or SSR hydration.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            <code class="code-chip">field-sizing: content</code> lets the browser grow the <code class="code-chip">textarea</code> with the text instead. One declaration replaces the measure-and-set loop for auto-growing composers. Pair it with <code class="code-chip">max-height</code> and <code class="code-chip">overflow-y: auto</code> if a long paste should scroll inside the field rather than pushing the whole page.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Resize script vs content-sized field:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/message-box-field-sizing.jpg"
+              aria-label="A message box that stays one line compared with a composer that grows as you type using field-sizing content"
+            >
+              <source src="/assets/design-engineering-tips/message-box-field-sizing.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">composer.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">textarea</span><span class="selector">.composer</span> {
+  <span class="property">field-sizing</span>: <span class="string">content</span>;
+  <span class="property">min-height</span>: <span class="string">2.5rem</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Support is still rolling out in browsers, so keep your script behind a feature check or as a fallback where <code class="code-chip">field-sizing</code> is missing. The UX goal is the same either way: the composer reveals more lines as someone writes, without a fixed one-line box or a scrollbar trapped inside the field.
+          </p>
+</div>
+          </div>
+        </article>
+
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-24">
+            <h2 class="de-tip__title">Let people finish typing before a field calls them wrong</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-24">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Styling <code class="code-chip">:invalid</code> on its own is harsh. The browser can mark an email field invalid the moment someone types <code class="code-chip">s</code>, long before they have had a chance to finish. Red borders while they are still composing feel like the form is shouting at them.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Use <code class="code-chip">:user-invalid</code> for error chrome instead. It only applies once the value is invalid <em>and</em> the user has moved on—left the field after editing, or tried to submit—so the error state shows after a natural pause, not on every keystroke. Keep <code class="code-chip">required</code> and type constraints on the input; you are only changing when the error styling appears.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Immediate invalid vs user-invalid:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/input-user-invalid.jpg"
+              aria-label="An email field showing a red error border while typing compared with an error that appears only after leaving the field"
+            >
+              <source src="/assets/design-engineering-tips/input-user-invalid.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">forms.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">input</span><span class="selector">:user-invalid</span> {
+  <span class="property">border-color</span>: <span class="string">var(--error)</span>;
+  <span class="property">outline-color</span>: <span class="string">var(--error)</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Pair it with a visible error message tied to the same moment—on blur or submit—so screen-reader users get context, not just a red ring. <code class="code-chip">:user-invalid</code> is still newer CSS; where you need wider support, mirror the same timing in JavaScript with a <code class="code-chip">touched</code> or <code class="code-chip">showErrors</code> flag instead of styling plain <code class="code-chip">:invalid</code> on every input event.
+          </p>
+</div>
+          </div>
+        </article>
+
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-25">
+            <h2 class="de-tip__title">Keep the page still while a dialog's list scrolls</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-25">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            A scrollable list inside a modal or sheet should eat wheel and touch gestures on its own. Without that, hitting the top or bottom of the list often hands the scroll to the page behind. The dialog stays open, but the backdrop content drifts—disorienting and easy to mistake for a broken overlay.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Put <code class="code-chip">overscroll-behavior: contain</code> on the scrollable panel inside the dialog. Scroll chaining stops at that element, so overscroll rubber-banding and momentum do not propagate to <code class="code-chip">body</code>. The list still scrolls normally; only the bleed-through to the page underneath is blocked.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Page scroll bleed vs contained list:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/dialog-overscroll-contain.jpg"
+              aria-label="Scrolling past the end of a dialog list moves the page behind compared with overscroll-behavior contain keeping the backdrop fixed"
+            >
+              <source src="/assets/design-engineering-tips/dialog-overscroll-contain.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">dialog.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">.dialog</span> <span class="selector">.list</span> {
+  <span class="property">overflow-y</span>: <span class="string">auto</span>;
+  <span class="property">overscroll-behavior</span>: <span class="string">contain</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            You still want <code class="code-chip">overflow: hidden</code> on <code class="code-chip">body</code> while the dialog is open if the page itself should not scroll at all. <code class="code-chip">contain</code> solves the nested case: gestures that start on the list stay on the list, even when someone flicks past the first or last item.
+          </p>
+</div>
+          </div>
+        </article>
+
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-26">
+            <h2 class="de-tip__title">Make an accordion open smoothly at any height</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-26">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Accordions that tween <code class="code-chip">height: auto</code> usually snap or stutter. Browsers cannot interpolate to or from <code class="code-chip">auto</code>, so you either hard-code pixel heights—which break when copy changes—or fall back to instant show and hide.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Animate <code class="code-chip">grid-template-rows</code> instead. Make the panel <code class="code-chip">display: grid</code>, transition <code class="code-chip">grid-template-rows</code> between <code class="code-chip">0fr</code> and <code class="code-chip">1fr</code>, and wrap the content in a child with <code class="code-chip">min-height: 0</code> and <code class="code-chip">overflow: hidden</code>. The row tracks the real content height, so the motion stays smooth even when each section is a different size.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Height auto vs animated grid row:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/accordion-grid-rows.jpg"
+              aria-label="Accordion sections opening with a jerky height change compared with a smooth grid-template-rows transition"
+            >
+              <source src="/assets/design-engineering-tips/accordion-grid-rows.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">accordion.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">.accordion__panel</span> {
+  <span class="property">display</span>: <span class="string">grid</span>;
+  <span class="property">grid-template-rows</span>: <span class="string">0fr</span>;
+  <span class="property">transition</span>: <span class="string">grid-template-rows 0.35s ease</span>;
+}
+<span class="tag">.accordion__panel</span><span class="selector">.is-open</span> {
+  <span class="property">grid-template-rows</span>: <span class="string">1fr</span>;
+}
+<span class="tag">.accordion__panel-inner</span> {
+  <span class="property">min-height</span>: <span class="string">0</span>;
+  <span class="property">overflow</span>: <span class="string">hidden</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Toggle the open class from JavaScript and listen for <code class="code-chip">transitionend</code> on <code class="code-chip">grid-template-rows</code> if you need to set <code class="code-chip">inert</code> or focus while closed. Respect <code class="code-chip">prefers-reduced-motion</code> by skipping the transition or opening instantly.
+          </p>
+</div>
+          </div>
+        </article>
+
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-27">
+            <h2 class="de-tip__title">Double-clicking a button shouldn't highlight its text</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-27">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Toggles and pill buttons often have short labels—On, Off, Pro, Yearly. A fast double-click is a common way to fire the control twice, but the browser may select the word instead. The blue highlight reads like a bug, not feedback.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Set <code class="code-chip">user-select: none</code> on the button (or the label inside it). Clicks and keyboard activation still work; only text selection is turned off, so double-clicks do not flash a selection range across the caption.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Selectable label vs locked label on double-click:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/button-user-select-none.jpg"
+              aria-label="Double-clicking a toggle selects its label text compared with user-select none leaving the label unhighlighted"
+            >
+              <source src="/assets/design-engineering-tips/button-user-select-none.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">buttons.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">button</span>,
+<span class="tag">[role="button"]</span> {
+  <span class="property">user-select</span>: <span class="string">none</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Keep selection on body copy and long descriptions. Use this on controls people tap, not on paragraphs. If a button wraps a lot of text someone might copy, split the action from the selectable content instead of blocking select everywhere.
+          </p>
+</div>
+          </div>
+        </article>
+
+
         <section class="de-tip-sources" aria-labelledby="de-tip-sources-title">
           <h2 class="de-tip-sources__title" id="de-tip-sources-title">Sources</h2>
           <ul class="de-tip-sources__list">
-            <li>
-              <a href="https://x.com/gabriell_lab" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Gabriel</a>
-              <span class="de-tip-sources__meta"> on X</span>
-            </li>
-            <li>
-              <a href="https://x.com/walebuilds_" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Olawale Balo</a>
+                        <li>
+              <a href="https://x.com/andreaskruszaki" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Andreas Kruszaki</a>
               <span class="de-tip-sources__meta"> on X</span>
             </li>
             <li>
               <a href="https://x.com/batukrskl" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Batuhan</a>
               <span class="de-tip-sources__meta"> on X</span>
             </li>
-            <li>
-              <a href="https://x.com/0xnichy" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Nichy</a>
-              <span class="de-tip-sources__meta"> on X</span>
-            </li>
-            <li>
-              <a href="https://x.com/MichaelFilipiuk" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Michael Filipiuk</a>
+<li>
+              <a href="https://x.com/gabriell_lab" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Gabriel</a>
               <span class="de-tip-sources__meta"> on X</span>
             </li>
             <li>
@@ -1316,14 +1581,25 @@
               <span class="de-tip-sources__meta"> on X</span>
             </li>
             <li>
+              <a href="https://x.com/MichaelFilipiuk" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Michael Filipiuk</a>
+              <span class="de-tip-sources__meta"> on X</span>
+            </li>
+            <li>
+              <a href="https://x.com/0xnichy" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Nichy</a>
+              <span class="de-tip-sources__meta"> on X</span>
+            </li>
+            <li>
               <a href="https://x.com/n___vc" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Nick</a>
+              <span class="de-tip-sources__meta"> on X</span>
+            </li>
+            <li>
+              <a href="https://x.com/walebuilds_" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Olawale Balo</a>
               <span class="de-tip-sources__meta"> on X</span>
             </li>
             <li>
               <a href="https://x.com/sametozkale" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Samet Özkale</a>
               <span class="de-tip-sources__meta"> on X</span>
-            </li>
-          </ul>
+            </li></ul>
         </section>
       </div>
 

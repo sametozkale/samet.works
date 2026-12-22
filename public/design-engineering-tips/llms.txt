@@ -1,5 +1,10 @@
 # Design Engineering Tips
 
+- Double-clicking a button shouldn't highlight its text
+- Make an accordion open smoothly at any height
+- Keep the page still while a dialog's list scrolls
+- Let people finish typing before a field calls them wrong
+- Let the message box grow with what you type
 - Disable transitions while the theme switches
 > Short implementation notes published on the site. This file covers /design-engineering-tips.
 

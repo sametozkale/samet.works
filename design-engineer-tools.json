@@ -289,9 +289,9 @@
   },
   {
     "id": 175,
-    "url": "https://beautifului.dev",
+    "url": "https://www.beautifului.dev/",
     "title": "Beautiful UI",
-    "description": "Polished copy-paste components for web applications.",
+    "description": "Crafted primitives for AI-native interfaces — loaders, thinking traces, streaming text, approvals, and agent chat.",
     "category": "components",
     "favicon": "https://www.google.com/s2/favicons?domain=beautifului.dev&sz=32"
   },
@@ -4302,5 +4302,21 @@
     "description": "Browser tool for design engineers.",
     "category": "desktop-utility",
     "favicon": "https://www.google.com/s2/favicons?domain=zen-browser.app&sz=32"
+  },
+  {
+    "id": 539,
+    "url": "https://blueprint.page/",
+    "title": "Blueprint",
+    "description": "Generate generative design tools from a prompt — halftone, dither, op art, and texture makers with presets and export.",
+    "category": "ai-code",
+    "favicon": "https://www.google.com/s2/favicons?domain=blueprint.page&sz=32"
+  },
+  {
+    "id": 540,
+    "url": "https://pond.raphaelsalaja.com/",
+    "title": "Pond",
+    "description": "Desktop library for saves from X, Instagram, and Pinterest — local search, folders, and canvases.",
+    "category": "organization",
+    "favicon": "https://www.google.com/s2/favicons?domain=pond.raphaelsalaja.com&sz=32"
   }
 ]

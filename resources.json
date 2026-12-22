@@ -577,11 +577,11 @@
   },
   {
     "id": 79,
-    "url": "https://torph.lochie.me/",
+    "url": "https://torph.dev/",
     "title": "Torph",
     "description": "Dependency-free text morphing for the web — smooth character transitions for labels, buttons, and status copy, with a React component.",
     "category": "development",
-    "favicon": "https://www.google.com/s2/favicons?domain=torph.lochie.me&sz=32"
+    "favicon": "https://www.google.com/s2/favicons?domain=torph.dev&sz=32"
   },
   {
     "id": 80,
@@ -606,5 +606,29 @@
     "description": "A Claude Code skill that turns a one-line idea into a live isometric machine you can turn, press, and read — objects instead of boxes and arrows.",
     "category": "vibe-coding",
     "favicon": "https://www.google.com/s2/favicons?domain=skills.wheresryan.sh&sz=32"
+  },
+  {
+    "id": 83,
+    "url": "https://icons.primitive8.cc/",
+    "title": "Primitive Icons",
+    "description": "2,518 SVG icons in five styles, plus Crate — a desktop app to search, copy, and drag them into your editor.",
+    "category": "development",
+    "favicon": "https://www.google.com/s2/favicons?domain=icons.primitive8.cc&sz=32"
+  },
+  {
+    "id": 84,
+    "url": "https://highlighte.rs/",
+    "title": "Highlighters",
+    "description": "Realistic, customizable highlighter-pen marks for the web, with bindings for React, Vue, and Svelte.",
+    "category": "vibe-coding",
+    "favicon": "https://www.google.com/s2/favicons?domain=highlighte.rs&sz=32"
+  },
+  {
+    "id": 85,
+    "url": "https://komo.offbr.co/",
+    "title": "komo",
+    "description": "Figma-style comments for any site — pin feedback on the page, discuss it with your team, and give your coding agent the context.",
+    "category": "vibe-coding",
+    "favicon": "https://www.google.com/s2/favicons?domain=komo.offbr.co&sz=32"
   }
 ]

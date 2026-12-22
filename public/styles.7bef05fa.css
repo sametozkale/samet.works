@@ -32,6 +32,17 @@ body,
   background-color: #d8d8d8;
 }
 
+::selection {
+  background-color: #0089ff;
+  color: #fff;
+}
+
+::-moz-selection {
+  background-color: #0089ff;
+  color: #fff;
+}
+
+
 /* Skip link: hidden for sighted users, visible on keyboard focus (Tailwind sr-only not in output.css) */
 .sr-only {
   position: absolute;
@@ -199,6 +210,22 @@ a:hover {
 .about-find-me .link-with-logo {
   vertical-align: baseline;
 }
+
+.prose-soft-link {
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.prose-soft-link:hover,
+.link-with-logo:hover .prose-soft-link,
+.link-with-logo:focus-within .prose-soft-link {
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+
 
 .link-with-logo .link-logo {
   position: absolute;
@@ -1657,6 +1684,30 @@ html.so-dragging * {
   transform: translateX(-50%) translateY(0);
 }
 
+/* Social link popover */
+.site-popover {
+  position: relative;
+  display: inline;
+  vertical-align: baseline;
+}
+
+.link-with-logo .a2card__tip,
+.site-popover .a2card__tip {
+  top: auto;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%) translateY(4px);
+}
+
+.link-with-logo:hover .a2card__tip,
+.link-with-logo:focus-within .a2card__tip,
+.site-popover:hover .a2card__tip,
+.site-popover:focus-within .a2card__tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+
 /* -- Card 1: GitHub heatmap ------------------------------------------- */
 .a2card--gh {
   background: #e6f9f0;
@@ -3076,22 +3127,22 @@ picture {
   left: 50%;
   bottom: calc(100% + 8px);
   z-index: 20;
-  padding: 6px 8px;
-  border: 1px solid #F4F4F4;
+  padding: 6px 10px;
+  border: 0;
   border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-  color: #333;
-  font-family: 'Open Runde', sans-serif;
+  background: #323232;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  color: #fff;
+  font-family: "Open Runde", sans-serif;
   font-size: 12px;
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.2;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
   transform: translateX(-50%) translateY(4px);
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
 }
 
 .portfolio-view-btn:hover .portfolio-view-tip,

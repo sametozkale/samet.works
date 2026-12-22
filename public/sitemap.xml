@@ -72,6 +72,15 @@
     <priority>0.7</priority>
   </url>
   
+
+  <!-- Design Engineering Tips -->
+  <url>
+    <loc>https://samet.works/design-engineering-tips</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
   <!-- Design Engineer Tools -->
   <url>
     <loc>https://samet.works/design-engineer-tools</loc>

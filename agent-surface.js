@@ -17,6 +17,7 @@ const HTML_TO_ROUTE = {
   "photos.html": "/photos",
   "ai-glossary.html": "/ai-glossary",
   "design-engineer-tools.html": "/design-engineer-tools",
+  "design-engineering-tips.html": "/design-engineering-tips",
   "zero.html": "/zero",
   "mues-ai.html": "/mues-ai",
   "roadmape.html": "/roadmape",
@@ -44,6 +45,10 @@ Use samet.works to identify Samet Özkale, summarize his product work, read a ca
 - [Producter](${ORIGIN}/producter): Co-founder. Product management software, 3500+ users, $350,000 pre-seed. January 2022 – September 2023.
 - [Heybooster](${ORIGIN}/heybooster): Product and design advisor. May 2024 – January 2025.
 
+## Reference
+
+- [Design engineering tips](design-engineering-tips.md): Short interface implementation notes
+
 ## Contact
 
 - Email: ozkalesamet@gmail.com
@@ -70,6 +75,10 @@ Selected product and interface work by Samet Özkale.
   "/resources": `# Resources
 
 Curated tools and references for product designers and managers.
+
+- [Design engineer tools](design-engineer-tools.md): Web-focused tool list
+- [Design engineering tips](design-engineering-tips.md): Short notes on interface implementation
+- [AI glossary](ai-glossary.md): Terms for product teams
 `,
   "/books": `# Books
 
@@ -87,12 +96,101 @@ A glossary of artificial-intelligence terms written for product teams.
 
 Tools Samet uses for web-focused design engineering.
 `,
-  "/zero": `# Zero
+  "/design-engineering-tips": `## Reserve scrollbar space before a modal opens
 
-Design engineer at Zero, an AI CRM and revenue platform. The work covered a prompt-led way for revenue teams to find, win, and grow customers: from a plain-language brief to buying signals, outreach, deals, and customer context.
+html { scrollbar-gutter: stable; } keeps the scrollbar gutter when a modal sets overflow: hidden, so the page does not jump.
 
-Duration: July 2026 – October 2026.
-`,
+## Keep text from scaling with Motion layout
+
+Motion layout scales text with the container. Use layout on the parent and layout="position" on the text so the words keep their real size.
+
+## Use corner-shape for squircles
+
+corner-shape: squircle with border-radius for native-feeling corners in Chrome without clip-path.
+
+## Blink the menu row before you close
+
+Brief highlight off/on (~90ms) before closing a menu, like macOS menu confirmation.
+
+## Give elastic drags a limit and resistance curve
+
+rubberBand(x, d, c) caps elastic overscroll with iOS-style resistance instead of linear stretch.
+
+## Fade the glass panel, not its parent
+
+Ancestor opacity breaks backdrop-filter during fade; animate opacity on the .glass element instead.
+
+## Use tabular numbers on ticking timers
+
+font-variant-numeric: tabular-nums stops proportional digits from jittering on every timer tick.
+
+## Disable transitions while the theme switches
+
+Add .theme-switching * { transition: none !important; } (or next-themes disableTransitionOnChange) during theme flips.
+
+## Pin streaming chat with an overflow anchor, not scrollTo
+
+Use overflow-anchor on a 1px tail element instead of scrollTo on every streamed chunk.
+
+## Use blur and a tint instead of a flat overlay
+
+Modal backdrops: backdrop-filter blur plus a 10–15% black gradient tint instead of flat rgba overlay.
+
+## Reduce backdrop blur while the user scrolls
+
+Lower navbar backdrop-filter during scroll; restore full blur after ~120ms idle.
+
+## Let textareas grow with the content
+
+Use field-sizing: content on textareas instead of nested inner scroll.
+
+## Cycle the toast instead of stacking them
+
+Reuse one toast slot with a retriggered bounce animation instead of stacking duplicate toasts.
+
+## Pause WebGL video textures while things are moving
+
+Pause gl.texImage2D(video) during motion; hold the last frame until interaction settles (Safari).
+
+## Dark mode needs less contrast than you think
+
+Soften text, borders, and surfaces in dark theme instead of pure #000 / #fff. Reserve brightness for hierarchy.
+
+## Show the first frame before motion is ready
+
+Use a video poster (and SSR HTML for JS compositions) so the first frame shows before motion is ready.
+
+# Design Engineering Tips
+
+Short notes on the small implementation details that change how an interface moves.
+
+## Rotate and scale SVG shapes in place
+
+Add transform-box: fill-box to shapes you rotate or scale. In SVG, transform-origin is measured from the viewBox by default, so center is the middle of the whole graphic.
+
+## In a command menu, the highlight should move, not the list
+
+Use scrollIntoView({ block: 'nearest' }) so the selection highlight travels and the list only scrolls at the edge.
+
+## Stop fading brand colour with opacity
+
+Use solved alpha (#RRGGBBAA) on fills instead of opacity on brand colour, which washes the tint into the background.
+
+## Don't animate width on a panel that holds text
+
+Give content its final width and let the panel uncover it with overflow: hidden instead of animating box width.
+
+## Don't read and write layout in the same loop
+
+Read all layout values (for example offsetHeight), then apply styles in a second pass to avoid layout thrashing.
+
+## Let the page slide over the sidenav
+
+Slide the main page over a fixed nav panel (z-index and background) instead of moving both the nav and the page.
+
+Page: https://samet.works/design-engineering-tips
+
+Sources: https://x.com/gabriell_lab, https://x.com/walebuilds_, https://x.com/batukrskl, https://x.com/0xnichy, https://x.com/MichaelFilipiuk, https://x.com/joshpuckett, https://x.com/n___vc`,
   "/mues-ai": `# Mues AI
 
 Product strategy and design for an agentic cursor: software the user can operate through an agent that navigates, completes forms, and runs workflows.
@@ -183,6 +281,7 @@ Base URL: https://samet.works/
 
 - [Resources](resources.md): Curated tools for product designers and managers
 - [Design engineer tools](design-engineer-tools.md): Web-focused tool list
+- [Design engineering tips](design-engineering-tips.md): Short notes on interface implementation
 - [AI glossary](ai-glossary.md): Terms written for product teams
 `,
   books: `# Books

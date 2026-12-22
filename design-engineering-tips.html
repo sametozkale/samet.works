@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+<meta charset="UTF-8" />
+    <script src="/deferred-analytics.8fb62be5.js" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+    <link rel="dns-prefetch" href="https://static.hotjar.com" />
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" /></noscript>
+<link rel="preload" href="/fonts.4357dbbd.css" as="style" />
+    <link rel="preload" href="/styles.62bda1a2.css" as="style" />
+    <link rel="preload" href="/assets/fonts/OpenRunde-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <link href="/fonts.4357dbbd.css" rel="stylesheet" />
+    <link href="/styles.62bda1a2.css" rel="stylesheet" />
+    <link href="/output.ac6b694c.css" rel="stylesheet" />
+    
+    <title>Design Engineering Tips - Samet Özkale</title>
+    <link
+      rel="icon"
+      href="/assets/favicon.png"
+      type="image/png"
+    />
+    <meta
+      name="description"
+      content="Short design engineering notes on motion, layout, blur, themes, and the small implementation details that change how an interface feels."
+    />
+    <meta
+      property="og:title"
+      content="Design Engineering Tips - Samet Özkale"
+    />
+    <meta
+      property="og:description"
+      content="Short design engineering notes on motion, layout, blur, themes, and the small implementation details that change how an interface feels."
+    />
+    <meta
+      property="og:image"
+      content="https://samet.works/assets/design-engineering-tips/og.jpg"
+    />
+    <meta property="og:url" content="https://www.samet.works/design-engineering-tips" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+        <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://samet.works/assets/design-engineering-tips/og.jpg" />
+    <meta property="og:site_name" content="Samet Özkale" />
+    <link rel="canonical" href="https://www.samet.works/design-engineering-tips" />
+      <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://samet.works/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Design Engineering Tips",
+            "item": "https://samet.works/design-engineering-tips"
+          }
+        ]
+      }
+    </script>
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+</head>
+  <body>
+    <div id="scroll-container" class="bg-white" style="padding-top: 0; padding-bottom: 96px; padding-left: 24px; padding-right: 24px;">
+      <div class="prose mx-auto max-w-prose" style="margin-top: 96px;">
+        <h1 class="text-2xl sm:text-3xl text-slate-900 font-medium mb-6" style="font-size: 20px;" data-typing-animation data-start-on-view="true">
+          Design Engineering Tips
+        </h1>
+        <p class="text-base leading-relaxed mb-0" style="color: #777; margin-bottom: 0;">
+          Short notes on the small implementation details that change how an interface looks and moves. Curated by <a href="/" class="prose-soft-link hover:text-slate-500">Samet Özkale</a>.
+        </p>
+
+
+        <article class="de-tip is-open">
+          <button type="button" class="de-tip__trigger" aria-expanded="true" aria-controls="de-tip-panel-1">
+            <h2 class="de-tip__title">Disable transitions while the theme switches</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-1">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            A theme toggle that animates the whole page feels wrong. Colours, borders, and shadows cross-fade at different speeds, so you get a patchwork of light and dark for a moment.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Add <code class="code-chip">theme-switching</code> on <code class="code-chip">html</code>, flip <code class="code-chip">data-theme</code> or the theme class, then remove the helper class on the next frame. The swap reads as one step, and hover transitions come back immediately after.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Animated page vs disabled transitions on switch:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/theme-switch-no-transition.jpg"
+              aria-label="Theme toggle with staggered transitions compared with transitions disabled during the switch"
+            >
+              <source src="/assets/design-engineering-tips/theme-switch-no-transition.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">theme.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">.theme-switching</span> * {
+  <span class="property">transition</span>: <span class="string">none !important</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            In React, <code class="code-chip">next-themes</code> exposes <code class="code-chip">disableTransitionOnChange</code> for the same idea—toggle a class or use the prop so users never ride through half-lit UI.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="true" aria-controls="de-tip-panel-2">
+            <h2 class="de-tip__title">Rotate and scale SVG shapes in place</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-2">
+<div class="de-tip__body-inner">
+<p class="text-base leading-relaxed" style="color: #777;">
+            Add <code class="code-chip">transform-box: fill-box</code> to shapes you rotate or scale.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            In SVG, <code class="code-chip">transform-origin</code> is measured from the viewBox by default, so <code class="code-chip">center</code> is the middle of the whole graphic. Shapes swing around it instead of turning in place.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Default vs <code class="code-chip">fill-box</code>:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/transform-box.jpg"
+              aria-label="Default transform origin compared with transform-box fill-box"
+            >
+              <source src="/assets/design-engineering-tips/transform-box.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">styles.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">.star</span> {
+  <span class="property">transform-origin</span>: <span class="string">center</span>;
+  <span class="property">transform-box</span>: <span class="string">fill-box</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            With the default, the star turns around the icon’s center and drifts through the text. With <code class="code-chip">fill-box</code>, the same <code class="code-chip">center</code> origin is the star’s own center, so it turns in place.
+          </p>
+</div>
+          </div>
+        </article>
+
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-3">
+            <h2 class="de-tip__title">In a ⌘K menu, the highlight should move, not the list</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-3">
+<div class="de-tip__body-inner">
+<p class="text-base leading-relaxed" style="color: #777;">
+            In a command menu, the selection highlight should travel down the list. The panel should stay still until you reach the edge.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            <code class="code-chip">scrollIntoView()</code> defaults to <code class="code-chip">block: 'start'</code>, so every arrow press pins the row to the top and the list slides under it. Your eye has nothing to follow. <code class="code-chip">block: 'nearest'</code> only scrolls at the edge.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Default vs <code class="code-chip">nearest</code>:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/scroll-into-view-nearest.jpg"
+              aria-label="scrollIntoView block start compared with block nearest in a command menu"
+            >
+              <source src="/assets/design-engineering-tips/scroll-into-view-nearest.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">JavaScript</span>
+              <span class="code-block-filename">command-menu.js</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="function">item</span>.<span class="function">scrollIntoView</span>({
+  <span class="property">block</span>: <span class="string">'nearest'</span>,
+});</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            With the default, the list jumps on every keypress and the highlight feels disconnected from your focus. With <code class="code-chip">nearest</code>, the highlight stays easy to track and the menu only scrolls when it has to.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-4">
+            <h2 class="de-tip__title">Stop fading brand colour with opacity</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-4">
+<div class="de-tip__body-inner">
+<p class="text-base leading-relaxed" style="color: #777;">
+            Stop fading your brand colour with opacity. It blends with the background and leaves you with a dull, washed-out version of your brand.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Use solved alpha instead: choose a semi-transparent colour that still looks like your brand after it blends with the background, then store it as <code class="code-chip">#RRGGBBAA</code>. The swatch can be just as light, but the hue stays vivid.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Same tint strength on white, brand <code class="code-chip">#0089ff</code> at 38%:
+          </p>
+          <figure class="de-tip-alpha-compare" aria-label="Brand opacity washes the tint while solved alpha keeps the colour vivid">
+            <div class="de-tip-alpha-compare__panel de-tip-alpha-compare__panel--wrong">
+              <div class="de-tip-alpha-compare__label">
+                <span class="de-tip-alpha-compare__icon de-tip-alpha-compare__icon--bad" aria-hidden="true">×</span>
+                <span>Opacity washes your colour out</span>
+              </div>
+              <div class="de-tip-alpha-compare__surface">
+                <div class="de-tip-alpha-swatch-row">
+                  <div class="de-tip-alpha-swatch de-tip-alpha-swatch--brand" aria-hidden="true"></div>
+                  <span class="de-tip-alpha-swatch-arrow" aria-hidden="true">→</span>
+                  <div class="de-tip-alpha-swatch de-tip-alpha-swatch--opacity" aria-label="Washed tint from brand opacity"></div>
+                </div>
+                <p class="de-tip-alpha-compare__verdict">Washed out</p>
+              </div>
+              <code class="de-tip-alpha-compare__caption">background: rgba(0, 137, 255, 0.38);</code>
+            </div>
+            <div class="de-tip-alpha-compare__panel de-tip-alpha-compare__panel--right">
+              <div class="de-tip-alpha-compare__label">
+                <span class="de-tip-alpha-compare__icon de-tip-alpha-compare__icon--good" aria-hidden="true">✓</span>
+                <span>Solved alpha keeps it</span>
+              </div>
+              <div class="de-tip-alpha-compare__surface">
+                <div class="de-tip-alpha-swatch-row">
+                  <div class="de-tip-alpha-swatch de-tip-alpha-swatch--brand" aria-hidden="true"></div>
+                  <span class="de-tip-alpha-swatch-arrow" aria-hidden="true">→</span>
+                  <div class="de-tip-alpha-swatch de-tip-alpha-swatch--solved" aria-label="Vivid tint from solved alpha"></div>
+                </div>
+                <p class="de-tip-alpha-compare__verdict de-tip-alpha-compare__verdict--good">Keeps the colour</p>
+              </div>
+              <code class="de-tip-alpha-compare__caption">background-color: #005dff61;</code>
+            </div>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">badge.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="comment">/* Opacity on brand colour picks up the background */</span>
+<span class="comment">/* .badge { background: rgba(0, 137, 255, 0.38); } */</span>
+
+<span class="tag">.badge</span> {
+  <span class="property">background-color</span>: <span class="string">#005dff61</span>;
+  <span class="property">color</span>: <span class="string">#0089ff</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            The tint can be equally light, but <code class="code-chip">rgba(0, 137, 255, 0.38)</code> blends the brand blue into white and turns greyish. <code class="code-chip">#005dff61</code> is a pre-solved value: similar transparency, and the blue still reads as your brand.
+          </p>
+</div>
+          </div>
+        </article>
+
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-5">
+            <h2 class="de-tip__title">Don't animate width on a panel that holds text</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-5">
+<div class="de-tip__body-inner">
+<p class="text-base leading-relaxed" style="color: #777;">
+            Don't animate the width of a box with text in it. As the box grows, the copy reflows every frame and the motion feels jittery.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Give the content its final width and let the panel uncover it. Keep the inner layout fixed, clip the outer shell with <code class="code-chip">overflow: hidden</code>, and animate the outer width or clip. The text itself should not reflow.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Width animation vs uncover:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/panel-overflow-reveal.jpg"
+              aria-label="Animating panel width compared with uncovering fixed-width text inside overflow hidden"
+            >
+              <source src="/assets/design-engineering-tips/panel-overflow-reveal.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">panel.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">.panel</span> {
+  <span class="property">overflow</span>: <span class="string">hidden</span>;
+}
+
+<span class="tag">.panel .inner</span> {
+  <span class="property">width</span>: <span class="string">248px</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Animating width reshapes the text on every keyframe. A fixed inner width stays readable while the panel slides or scales open to reveal it.
+          </p>
+</div>
+          </div>
+        </article>
+
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-6">
+            <h2 class="de-tip__title">Don't read and write layout in the same loop</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-6">
+<div class="de-tip__body-inner">
+<p class="text-base leading-relaxed" style="color: #777;">
+            Don't read and write layout in the same loop. Every <code class="code-chip">offsetHeight</code> you read after changing a style makes the browser redo layout.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            In a masonry grid, interleaving reads and writes can mean one layout per item and frame times that balloon. Read all heights first, then set every style in a second pass. <code class="code-chip">span()</code> here just means turning a measured height into a grid row span. One layout, smooth frames.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Interleaved vs batch:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/layout-read-write-loop.jpg"
+              aria-label="Layout thrashing from read-write in one loop compared with read-then-write batching"
+            >
+              <source src="/assets/design-engineering-tips/layout-read-write-loop.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">JavaScript</span>
+              <span class="code-block-filename">masonry-grid.js</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="keyword">const</span> <span class="variable">hs</span> = <span class="variable">items</span>.<span class="function">map</span>((<span class="variable">el</span>) => <span class="variable">el</span>.<span class="property">offsetHeight</span>);
+
+<span class="variable">items</span>.<span class="function">forEach</span>((<span class="variable">el</span>, <span class="variable">i</span>) => {
+  <span class="variable">el</span>.<span class="property">style</span>.<span class="property">gridRowEnd</span> = <span class="function">span</span>(<span class="variable">hs</span>[<span class="variable">i</span>]);
+});</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            With interleaved reads and writes, layout thrashes on every item. Batching the reads, then the writes, lets the grid settle in a single pass.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-7">
+            <h2 class="de-tip__title">Let the page slide over the sidenav</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-7">
+<div class="de-tip__body-inner">
+<p class="text-base leading-relaxed" style="color: #777;">
+            A sidenav feels smoother when the page slides over it instead of the nav and the page both moving around.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Take the sidenav out of the document flow, for example with <code class="code-chip">position: absolute</code>, so closing it does not drag the page sideways. Keep the panel visually still, give <code class="code-chip">.page</code> a solid background and a higher <code class="code-chip">z-index</code>, and let the page cover the nav.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Both move vs page over nav:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/sidenav-page-slide.jpg"
+              aria-label="Sidenav and page both moving compared with the page sliding over a fixed nav panel"
+            >
+              <source src="/assets/design-engineering-tips/sidenav-page-slide.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">sidenav.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="comment">/* keep the nav out of flow so width: 0 does not shift the page */</span>
+<span class="tag">.sidenav</span> {
+  <span class="property">position</span>: <span class="string">absolute</span>;
+}
+<span class="tag">.sidenav.closed</span> { <span class="property">width</span>: <span class="string">0</span>; }
+<span class="tag">.page</span> {
+  <span class="property">position</span>: <span class="string">relative</span>;
+  <span class="property">z-index</span>: <span class="string">1</span>;
+  <span class="property">background</span>: <span class="string">var(--bg)</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            When the nav and the page both translate, the whole layout shifts and your eye loses its anchor. Sliding the page over a still panel feels calmer because the chrome stays put.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-8">
+            <h2 class="de-tip__title">Show the first frame before motion is ready</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-8">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Show the first frame before motion is ready. A blank slot while media or client code loads feels broken, even if the animation is only a second away.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            For video, use a <code class="code-chip">poster</code> image until the browser has a frame to play. For a JavaScript composition, render the initial state in HTML, then let your framework hydrate it.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Blank slot vs first frame:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/video-poster-first-frame.jpg"
+              aria-label="Empty video area without a poster compared with a poster showing the first frame until playback starts"
+            >
+              <source src="/assets/design-engineering-tips/video-poster-first-frame.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">HTML</span>
+              <span class="code-block-filename">hero-video.html</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">&lt;video</span>
+  <span class="attr-name">poster</span>=<span class="attr-value">"/media/hero-poster.jpg"</span>
+  <span class="attr-name">preload</span>=<span class="attr-value">"metadata"</span>
+  <span class="attr-name">muted</span> <span class="attr-name">playsinline</span> <span class="attr-name">loop</span>
+<span class="tag">&gt;</span>
+  <span class="tag">&lt;source</span> <span class="attr-name">src</span>=<span class="attr-value">"/media/hero.mp4"</span> <span class="attr-name">type</span>=<span class="attr-value">"video/mp4"</span> <span class="tag">/&gt;</span>
+<span class="tag">&lt;/video&gt;</span></code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Without a poster, users stare at an empty box while bytes arrive. With a first frame in place, the layout looks intentional and motion feels like an upgrade, not a fix.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-9">
+            <h2 class="de-tip__title">Dark mode needs less contrast than you think</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-9">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Dark mode needs less contrast than you think. Pure white on pure black reads as high contrast on paper, but on a screen it vibrates, flattens depth, and tires the eye faster than the same layout in light mode.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Soften the stack instead. Use slightly lifted surfaces, muted secondary text, and borders that barely separate—not hairline #fff on #000. Save the brightest values for primary labels and actions so hierarchy still reads.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Max contrast vs balanced dark UI:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/dark-mode-contrast.jpg"
+              aria-label="Harsh black and white dark UI compared with softer contrast and surface layers"
+            >
+              <source src="/assets/design-engineering-tips/dark-mode-contrast.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">theme-dark.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="comment">/* Balanced dark palette — not #000 / #fff */</span>
+<span class="tag">:root[data-theme="dark"]</span> {
+  <span class="property">--bg</span>: <span class="string">#141414</span>;
+  <span class="property">--surface</span>: <span class="string">#1c1c1c</span>;
+  <span class="property">--text</span>: <span class="string">#e8e8e8</span>;
+  <span class="property">--text-muted</span>: <span class="string">#8a8a8a</span>;
+  <span class="property">--border</span>: <span class="string">rgba(255, 255, 255, 0.08)</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            You can still hit WCAG, but perceived contrast is not the same as mathematical contrast. A slightly softer base makes accents and event chips feel intentional, and the interface stays comfortable for long sessions.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-10">
+            <h2 class="de-tip__title">Pause WebGL video textures while things are moving</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-10">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Safari is slow at updating multiple WebGL video textures in the same frame, especially while the page is animating or settling on first load.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Keep motion smooth by pausing GPU uploads during interaction. Sample the video only when nothing is moving, and hold the last frame while drag or inertia is active.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Upload every frame vs hold during motion:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/webgl-video-texture-motion.jpg"
+              aria-label="Unrestricted WebGL video uploads compared with pausing texture uploads during carousel motion"
+            >
+              <source src="/assets/design-engineering-tips/webgl-video-texture-motion.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">JavaScript</span>
+              <span class="code-block-filename">carousel-gl.js</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="comment">// holdLastFrame() is not a WebGL API.</span>
+<span class="comment">// Skip the upload and keep the current texture.</span>
+<span class="keyword">if</span> (<span class="variable">isMoving</span>) {
+  <span class="function">holdLastFrame</span>();
+} <span class="keyword">else</span> {
+  <span class="variable">gl</span>.<span class="function">texImage2D</span>(<span class="variable">gl</span>.<span class="property">TEXTURE_2D</span>, <span class="string">0</span>, <span class="variable">gl</span>.<span class="property">RGBA</span>, <span class="variable">gl</span>.<span class="property">RGBA</span>, <span class="variable">gl</span>.<span class="property">UNSIGNED_BYTE</span>, <span class="variable">video</span>);
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Unrestricted uploads can tank frame rate during a drag. Holding the last uploaded frame keeps the carousel responsive, then you catch up when motion stops.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-11">
+            <h2 class="de-tip__title">Cycle the toast instead of stacking them</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-11">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            If you use toasts, do not spawn a new one for every action and stack them. It adds noise and makes it hard to tell what just finished.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Reuse one slot: replace the message and run a short bounce so each completion still reads as fresh. A CSS animation does not replay just because the text changed. Remove the class, then add it again, when the toast updates.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Stacked toasts vs one cycling toast:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/toast-cycle-bounce.jpg"
+              aria-label="Stacked toasts compared with a single toast that cycles with a bounce animation"
+            >
+              <source src="/assets/design-engineering-tips/toast-cycle-bounce.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">toast.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="comment">/* Retrigger by toggling a class when copy changes */</span>
+<span class="tag">.toast.is-updated</span> {
+  <span class="property">animation</span>: <span class="string">toast-bounce 0.45s cubic-bezier(0.34, 1.4, 0.64, 1)</span>;
+}
+
+<span class="keyword">@keyframes</span> <span class="function">toast-bounce</span> {
+  <span class="property">0%</span> { <span class="property">transform</span>: <span class="string">scale(0.96)</span>; <span class="property">opacity</span>: <span class="string">0.6</span>; }
+  <span class="property">100%</span> { <span class="property">transform</span>: <span class="string">scale(1)</span>; <span class="property">opacity</span>: <span class="string">1</span>; }
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Deduplicate messages when it helps, but the main win is one anchored surface that cycles. Users see the latest state without scanning a pile of identical toasts.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-12">
+            <h2 class="de-tip__title">Let textareas grow with the content</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-12">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Consider letting textareas grow with the content instead of introducing nested scrolling. A fixed-height box with its own scrollbar fights the page scroll and makes long forms harder to scan.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            With <code class="code-chip">field-sizing: content</code>, the field expands as people type, so the full message stays visible. Add a <code class="code-chip">max-height</code> if a long paste should stop growing and scroll inside the field.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Fixed height vs content-sized:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/textarea-field-sizing.jpg"
+              aria-label="Fixed-height textarea with inner scroll compared with a textarea that grows with content"
+            >
+              <source src="/assets/design-engineering-tips/textarea-field-sizing.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">forms.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">textarea</span> {
+  <span class="property">field-sizing</span>: <span class="string">content</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Nested scroll inside a field hides how much someone has written. A growing textarea keeps writing smooth and leaves the surrounding layout predictable.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-13">
+            <h2 class="de-tip__title">Reduce backdrop blur while the user scrolls</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-13">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Heavy <code class="code-chip">backdrop-filter</code> blur while the page is moving hurts perceived smoothness and loads the GPU. The bar looks smeary instead of crisp when scroll velocity is high.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Drop blur while scroll is active, then restore the full value after motion settles. A short timeout is enough to avoid flicker without keeping the expensive filter up during fast pans.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Full blur while scrolling vs dynamic blur:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/backdrop-blur-on-scroll.jpg"
+              aria-label="Heavy navbar blur while scrolling compared with reduced blur during motion"
+            >
+              <source src="/assets/design-engineering-tips/backdrop-blur-on-scroll.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">JavaScript</span>
+              <span class="code-block-filename">navbar-scroll.js</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="keyword">let</span> <span class="variable">t</span>;
+
+<span class="keyword">const</span> <span class="variable">nav</span> = <span class="variable">document</span>.<span class="function">querySelector</span>(<span class="string">".navbar"</span>);
+
+<span class="variable">window</span>.<span class="function">addEventListener</span>(<span class="string">"scroll"</span>, () => {
+  <span class="variable">nav</span>.<span class="property">style</span>.<span class="property">backdropFilter</span> = <span class="string">"blur(8px)"</span>;
+  <span class="function">clearTimeout</span>(<span class="variable">t</span>);
+  <span class="variable">t</span> = <span class="function">setTimeout</span>(() => {
+    <span class="variable">nav</span>.<span class="property">style</span>.<span class="property">backdropFilter</span> = <span class="string">"blur(24px)"</span>;
+  }, <span class="string">120</span>);
+});</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            You still get the frosted look at rest, but scroll stays sharp and the compositor does less work while content is flying past.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-14">
+            <h2 class="de-tip__title">Use blur and a tint instead of a flat overlay</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-14">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            For modal backdrops, skip the flat <code class="code-chip">rgba(0, 0, 0, 0.4)</code> sheet. It reads muddy and kills depth because everything behind it turns the same grey wash.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Use <code class="code-chip">backdrop-filter</code> blur plus a light tint instead, often a soft gradient at roughly 10–15% black. You keep context, add separation, and get a calmer glass-like layer behind the dialog.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Flat opacity vs blur + tint:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/modal-blur-tint.jpg"
+              aria-label="Flat dark overlay compared with backdrop blur and a subtle gradient tint"
+            >
+              <source src="/assets/design-engineering-tips/modal-blur-tint.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">modal-backdrop.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">.backdrop</span> {
+  <span class="property">backdrop-filter</span>: <span class="string">blur(12px)</span>;
+  <span class="property">background</span>: <span class="string">linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.12),
+    rgba(0, 0, 0, 0.18)
+  )</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            The same dimming intent feels more refined when light still diffuses through the scene. Blur carries depth; the tint anchors contrast without flattening the page.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-15">
+            <h2 class="de-tip__title">Pin streaming chat with an overflow anchor, not scrollTo</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-15">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            In a live chat or AI stream, calling <code class="code-chip">scrollTo</code> or <code class="code-chip">scrollTop = scrollHeight</code> on every token is a trap. The moment someone scrolls up to re-read, the next chunk yanks them back to the bottom.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Use CSS <code class="code-chip">overflow-anchor</code> instead. Turn anchoring off for the messages, then keep a 1px <code class="code-chip">.anchor</code> element at the end and insert each new message before it. While that anchor is on screen, the browser follows new content. Scroll up and the anchor leaves the view, so you stay where you left off. Safari before version 27 does not support this, so keep a small JavaScript fallback there.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Scroll hijack vs overflow anchor:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/chat-overflow-anchor.jpg"
+              aria-label="Chat that forces scroll on each chunk compared with overflow-anchor pinning"
+            >
+              <source src="/assets/design-engineering-tips/chat-overflow-anchor.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">chat-scroll.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">.chat</span> * {
+  <span class="property">overflow-anchor</span>: <span class="string">none</span>;
+}
+
+<span class="tag">.chat</span> <span class="tag">.anchor</span> {
+  <span class="property">overflow-anchor</span>: <span class="string">auto</span>;
+  <span class="property">height</span>: <span class="string">1px</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Do not append after the anchor, or the pin stops working. The chat still needs a fixed height and <code class="code-chip">overflow-y: auto</code>. After that, you can add messages without resetting <code class="code-chip">scrollTop</code> on every chunk.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-16">
+            <h2 class="de-tip__title">Use tabular numbers on ticking timers</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-16">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Countdowns, stopwatches, and session clocks update every second. With default proportional figures, digits often have different widths, so <code class="code-chip">1</code> is narrower than <code class="code-chip">8</code> and the label jitters on every tick.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            <code class="code-chip">font-variant-numeric: tabular-nums</code> gives every digit the same advance width. The numbers still change, but the box stays still, which reads calmer next to buttons and progress rings.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Proportional vs tabular digits:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/tabular-nums-timer.jpg"
+              aria-label="Timer with proportional digits shifting width compared with tabular-nums"
+            >
+              <source src="/assets/design-engineering-tips/tabular-nums-timer.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">timer.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">.timer</span> {
+  <span class="property">font-variant-numeric</span>: <span class="string">tabular-nums</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Most system UI fonts support tabular figures. If a font does not, a monospace face is the fallback. The same rule helps live stats, prices, and OTP fields.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-17">
+            <h2 class="de-tip__title">Fade the glass panel, not its parent</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-17">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Frosted panels often sit inside a wrapper you fade in with the rest of a modal. That is a trap: an ancestor with <code class="code-chip">opacity</code> below 1 becomes a backdrop root, so <code class="code-chip">backdrop-filter</code> can only blur content inside that ancestor, not the page behind the glass.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            While the parent eases from 0 to 1, the panel looks flat and unblurred, then the blur pops in on the last frame. Animate opacity on the glass element itself so the blur and the fade stay in sync.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Parent fade vs fading the glass:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/glass-fade-self.jpg"
+              aria-label="Frosted panel with parent opacity fade compared with opacity on the glass element"
+            >
+              <source src="/assets/design-engineering-tips/glass-fade-self.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">glass.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">.glass</span> {
+  <span class="property">backdrop-filter</span>: <span class="string">blur(20px)</span>;
+  <span class="property">transition</span>: <span class="string">opacity .3s</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            If you need motion on a wrapper, drive transform or visibility there and keep opacity on the frosted surface—or use a tint on the glass instead of fading the whole subtree.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-18">
+            <h2 class="de-tip__title">Give elastic drags a limit and resistance curve</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-18">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Rubber-band overscroll often maps finger movement 1:1 past the edge. Pull farther and the whole UI keeps traveling—cheap and a bit nauseating on long drags.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            iOS-style resistance increases the further you go and caps how far content can stretch. A small curve function turns linear overflow into something that feels physical and bounded.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Linear rubber band vs capped resistance:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/rubber-band-drag.jpg"
+              aria-label="Linear elastic drag compared with rubber-band curve that resists and caps stretch"
+            >
+              <source src="/assets/design-engineering-tips/rubber-band-drag.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">JavaScript</span>
+              <span class="code-block-filename">rubber-band.js</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="keyword">const</span> <span class="function">rubberBand</span> = (<span class="param">x</span>, <span class="param">d</span>, <span class="param">c</span> = <span class="number">0.55</span>) =&gt;
+  (<span class="number">1</span> - <span class="number">1</span> / ((x * c) / d + <span class="number">1</span>)) * d;</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Use the absolute overshoot for <code class="code-chip">x</code>, then restore the drag direction. <code class="code-chip">d</code> is the maximum stretch the curve approaches, and a lower <code class="code-chip">c</code> means stronger resistance. Feed that result into the transform instead of the raw finger delta.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-19">
+            <h2 class="de-tip__title">Blink the menu row before you close</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-19">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            On macOS, choosing a menu item flashes the row once before the menu disappears. That tiny beat confirms the click landed on the item you meant.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Web menus often unmount on the same pointer-up frame. You get instant, but it can feel abrupt or miss the “I got it” moment. A short highlight off → on → close reads more native with almost no extra UI.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Instant close vs blink-then-close:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/menu-item-blink.jpg"
+              aria-label="Menu that closes immediately compared with a brief row blink before dismiss"
+            >
+              <source src="/assets/design-engineering-tips/menu-item-blink.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">JavaScript</span>
+              <span class="code-block-filename">select-item.js</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="keyword">const</span> <span class="function">wait</span> = (<span class="param">ms</span>) =&gt;
+  <span class="keyword">new</span> <span class="function">Promise</span>((<span class="param">resolve</span>) =&gt; <span class="function">setTimeout</span>(resolve, ms));
+
+<span class="keyword">async function</span> <span class="function">select</span>(<span class="param">item</span>) {
+  <span class="function">setHighlighted</span>(<span class="keyword">false</span>);
+  <span class="keyword">await</span> <span class="function">wait</span>(<span class="number">90</span>);
+  <span class="function">setHighlighted</span>(<span class="keyword">true</span>);
+  <span class="keyword">await</span> <span class="function">wait</span>(<span class="number">90</span>);
+  <span class="function">closeMenu</span>();
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            ~90ms each way is enough; keep total delay under ~200ms so power users still feel speed. Run the real action after close if you do not want to block on animation.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-20">
+            <h2 class="de-tip__title">Use corner-shape for squircles</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-20">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Rounded rectangles are easy with <code class="code-chip">border-radius</code>, but the corner curve is still a circular arc—fine for chips, less like the continuous curves on phones and macOS icons.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            <code class="code-chip">corner-shape: squircle</code> bends the corner with a superellipse, which is closer to the continuous curve on many app icons. It only changes corners that already have a <code class="code-chip">border-radius</code>.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Default rounded button vs the same button with squircle corners:
+          </p>
+          <figure class="de-tip__media">
+            <img
+              src="/assets/design-engineering-tips/corner-shape-squircle.jpg"
+              width="1600"
+              height="896"
+              loading="lazy"
+              decoding="async"
+              alt="Two Reset buttons: a normal rounded rectangle beside the same button with corner-shape squircle"
+            />
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">card.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">.card</span> {
+  <span class="property">border-radius</span>: <span class="string">24px</span>;
+  <span class="property">corner-shape</span>: <span class="string">squircle</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Keep <code class="code-chip">border-radius</code> as the fallback. Browsers that do not support <code class="code-chip">corner-shape</code> simply keep the normal rounded corner. A squircle can look tighter at the same radius, so you may want a slightly larger radius where the property works. I used this on <a href="https://samet.works" class="prose-soft-link hover:text-slate-500">samet.works</a> because it was simpler than maintaining clip paths.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-21">
+            <h2 class="de-tip__title">Keep text from scaling with Motion layout</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-21">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            If the text inside a container grows or shrinks while the container animates, Motion’s <code class="code-chip">layout</code> animation is scaling it. It does not re-typeset the words. It treats the text like an image and stretches it with the box.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Put <code class="code-chip">layout</code> on the container, and <code class="code-chip">layout="position"</code> on the text. The words move with the container, but they stay at their real size.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Scaled text vs position-only layout:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/motion-layout-text.jpg"
+              aria-label="Text scaling with a Motion layout animation compared with layout position keeping the text size"
+            >
+              <source src="/assets/design-engineering-tips/motion-layout-text.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">JSX</span>
+              <span class="code-block-filename">layout-text.jsx</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code>&lt;<span class="tag">motion.div</span> <span class="property">layout</span>&gt;
+  &lt;<span class="tag">motion.p</span> <span class="property">layout</span>=<span class="string">"position"</span>&gt;Your text&lt;/<span class="tag">motion.p</span>&gt;
+&lt;/<span class="tag">motion.div</span>&gt;</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Use this when a card, chip, or panel changes size and the label should travel with it. The container can still animate its box; only the text opts out of the scale.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <article class="de-tip">
+          <button type="button" class="de-tip__trigger" aria-expanded="false" aria-controls="de-tip-panel-22">
+            <h2 class="de-tip__title">Reserve scrollbar space before a modal opens</h2>
+            <svg class="de-tip__chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="de-tip__body" id="de-tip-panel-22">
+<div class="de-tip__body-inner">
+          <p class="text-base leading-relaxed" style="color: #777;">
+            If the whole page jumps sideways when a modal opens, the modal is usually not the cause. A dialog library sets <code class="code-chip">overflow: hidden</code> on <code class="code-chip">body</code> to lock scrolling, the scrollbar disappears, and the layout grows into that empty strip—often about 15px.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Reserve the gutter before you need it. <code class="code-chip">scrollbar-gutter: stable</code> on <code class="code-chip">html</code> keeps that space even when the scrollbar is gone, so opening the modal does not shove the page.
+          </p>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            Page jump vs reserved gutter:
+          </p>
+          <figure class="de-tip__media">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/design-engineering-tips/scrollbar-gutter-stable.jpg"
+              aria-label="Page shifting when a modal hides the scrollbar compared with a stable scrollbar gutter"
+            >
+              <source src="/assets/design-engineering-tips/scrollbar-gutter-stable.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div class="code-block-group">
+            <div class="code-block-header">
+              <span class="code-block-lang">CSS</span>
+              <span class="code-block-filename">scrollbar.css</span>
+              <button type="button" class="code-block-copy" onclick="copyTipCode(this)" aria-label="Copy code">
+                <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code><span class="tag">html</span> {
+  <span class="property">scrollbar-gutter</span>: <span class="string">stable</span>;
+}</code>
+            </div>
+          </div>
+          <p class="text-base leading-relaxed" style="color: #777;">
+            This matters on platforms with classic scrollbars that take up layout space. Overlay scrollbars, common on macOS when set to appear only while scrolling, do not shift the page, so the jump may not show up there.
+          </p>
+</div>
+          </div>
+        </article>
+
+        <section class="de-tip-sources" aria-labelledby="de-tip-sources-title">
+          <h2 class="de-tip-sources__title" id="de-tip-sources-title">Sources</h2>
+          <ul class="de-tip-sources__list">
+            <li>
+              <a href="https://x.com/gabriell_lab" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Gabriel</a>
+              <span class="de-tip-sources__meta"> on X</span>
+            </li>
+            <li>
+              <a href="https://x.com/walebuilds_" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Olawale Balo</a>
+              <span class="de-tip-sources__meta"> on X</span>
+            </li>
+            <li>
+              <a href="https://x.com/batukrskl" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Batuhan</a>
+              <span class="de-tip-sources__meta"> on X</span>
+            </li>
+            <li>
+              <a href="https://x.com/0xnichy" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Nichy</a>
+              <span class="de-tip-sources__meta"> on X</span>
+            </li>
+            <li>
+              <a href="https://x.com/MichaelFilipiuk" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Michael Filipiuk</a>
+              <span class="de-tip-sources__meta"> on X</span>
+            </li>
+            <li>
+              <a href="https://x.com/joshpuckett" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Josh Puckett</a>
+              <span class="de-tip-sources__meta"> on X</span>
+            </li>
+            <li>
+              <a href="https://x.com/n___vc" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Nick</a>
+              <span class="de-tip-sources__meta"> on X</span>
+            </li>
+            <li>
+              <a href="https://x.com/sametozkale" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Samet Özkale</a>
+              <span class="de-tip-sources__meta"> on X</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <footer class="mx-auto max-w-prose py-16" style="margin-top: 96px;">
+        <div class="footer-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 24px; margin-bottom: 48px;">
+          <div>
+            <h3 class="text-lg font-medium text-slate-900 mb-3">Samet Özkale</h3>
+            <p class="text-sm leading-relaxed" style="color: #777;">
+              Product Builder & Design Engineer
+            </p>
+            <p class="text-sm leading-relaxed mt-2" style="color: #777;">
+              Crafting visionary, user-focused solutions and inspire change.
+            </p>
+          </div>
+          <a 
+            href="https://cal.com/sametozkale/meetwithme"
+            data-cal-link="sametozkale/meetwithme"
+            data-cal-namespace="meetwithme"
+            data-cal-config='{"layout":"month_view","useSlotsViewOnSmallScreen":"true"}'
+            class="book-call-button"
+            style="flex-shrink: 0;"
+          >
+            Work with me
+          </a>
+        </div>
+        
+        <div class="footer-columns" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px 32px; margin-bottom: 48px;">
+          <div>
+            <h4 class="text-sm font-medium text-slate-900" style="margin-bottom: 12px;">Work</h4>
+            <ul class="space-y-3">
+              <li>
+                <a href="/portfolio" class="text-sm transition-colors" style="color: #777;">Portfolio</a>
+              </li>
+              <li>
+                <a href="/zero" class="text-sm transition-colors" style="color: #777;">Zero</a></li>
+              <li>
+                <a href="/mues-ai" class="text-sm transition-colors" style="color: #777;">Mues AI</a>
+              </li>
+              <li>
+                <a href="/roadmape" class="text-sm transition-colors" style="color: #777;">Roadmape</a>
+              </li>
+              <li>
+                <a href="/producter" class="text-sm transition-colors" style="color: #777;">Producter</a>
+              </li>
+              <li>
+                <a href="/heybooster" class="text-sm transition-colors" style="color: #777;">Heybooster</a>
+              </li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 class="text-sm font-medium text-slate-900" style="margin-bottom: 12px;">About</h4>
+            <ul class="space-y-3">
+              <li>
+                <a href="/about" class="text-sm transition-colors" style="color: #777;">About</a>
+              </li>
+              <li>
+                <a href="/photos" class="text-sm transition-colors" style="color: #777;">Photos</a>
+              </li>
+              <li>
+                <a href="https://www.oberyon.com/" target="_blank" rel="noopener noreferrer" class="text-sm transition-colors" style="color: #777;">Oberyon Studio</a>
+              </li>
+              <li>
+                <a href="https://yalp.work" target="_blank" rel="noopener noreferrer" class="text-sm transition-colors" style="color: #777;">Yalp AI</a>
+              </li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 class="text-sm font-medium text-slate-900" style="margin-bottom: 12px;">Resources</h4>
+            <ul class="space-y-3">
+              <li>
+                <a href="/resources" class="text-sm transition-colors" style="color: #777;">Resources</a>
+              </li>
+              <li>
+                <a href="https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=7001170854449438720" target="_blank" rel="noopener noreferrer" class="text-sm transition-colors" style="color: #777;">Newsletter</a>
+              </li>
+              <li>
+                <a href="/books" class="text-sm transition-colors" style="color: #777;">Books</a>
+              </li>
+              <li>
+                <a href="/ai-glossary" class="text-sm transition-colors" style="color: #777;">AI Glossary</a>
+              </li>
+              <li>
+                <a href="/design-engineer-tools" class="text-sm transition-colors" style="color: #777;">Design Eng. Tools</a>
+              </li>
+              <li>
+                <a href="/design-engineering-tips" class="text-sm transition-colors" style="color: #777;">Design Eng. Tips</a>
+              </li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 class="text-sm font-medium text-slate-900" style="margin-bottom: 12px;">Connect</h4>
+            <ul class="space-y-3">
+              <li>
+                                <span class="site-popover">
+                  <a href="https://www.linkedin.com/in/sametozkale" target="_blank" rel="noopener noreferrer" class="text-sm transition-colors" style="color: #777;">LinkedIn</a>
+                  <span class="a2card__tip" role="tooltip">28,263 followers</span>
+                </span>
+              </li>
+              <li>
+                                <span class="site-popover">
+                  <a href="https://x.com/sametozkale" target="_blank" rel="noopener noreferrer" class="text-sm transition-colors" style="color: #777;">X / Twitter</a>
+                  <span class="a2card__tip" role="tooltip">2,370 followers</span>
+                </span>
+              </li>
+              <li>
+                <a href="mailto:ozkalesamet@gmail.com" class="text-sm transition-colors" style="color: #777;">Email</a>
+              </li>
+              <li>
+                <a href="/privacy" class="text-sm transition-colors" style="color: #777;">Privacy</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="pt-8 border-t border-gray-200">
+          <p class="text-sm" style="color: #777;">Made with love © Samet Özkale 2026</p>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <a href="/" class="bottom-nav-item" data-page="home">
+        <span class="bottom-nav-icon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="7" cy="7" r="7" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="nav-text">Home</span>
+      </a>
+      <a href="/about" class="bottom-nav-item" data-page="about">
+        <span class="bottom-nav-icon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="7" cy="7" r="7" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="nav-text">About</span>
+      </a>
+      <a href="/portfolio" class="bottom-nav-item" data-page="portfolio">
+        <span class="bottom-nav-icon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="7" cy="7" r="7" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="nav-text">Portfolio</span>
+      </a>
+      <a href="/resources" class="bottom-nav-item" data-page="resources">
+        <span class="bottom-nav-icon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="7" cy="7" r="7" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="nav-text">Resources</span>
+      </a>
+      <a href="/books" class="bottom-nav-item" data-page="books">
+        <span class="bottom-nav-icon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="7" cy="7" r="7" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="nav-text">Books</span>
+      </a>
+      <a href="/photos" class="bottom-nav-item" data-page="photos">
+        <span class="bottom-nav-icon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="7" cy="7" r="7" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="nav-text">Photos</span>
+      </a>
+    </nav>
+
+    <script>
+
+      function initDeTipAccordion() {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const tipsRoot = document.querySelector('.prose.max-w-prose');
+        if (tipsRoot) tipsRoot.classList.add('de-tips--ready');
+
+        function syncPanel(article, isOpen) {
+          const btn = article.querySelector('.de-tip__trigger');
+          const body = article.querySelector('.de-tip__body');
+          if (!btn || !body) return;
+
+          article.classList.toggle('is-open', isOpen);
+          btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          if (isOpen) {
+            body.removeAttribute('inert');
+            body.setAttribute('aria-hidden', 'false');
+          } else {
+            body.setAttribute('inert', '');
+            body.setAttribute('aria-hidden', 'true');
+          }
+
+          const video = body.querySelector('video');
+          if (!video) return;
+          if (isOpen) {
+            if (reduceMotion) video.play().catch(function () {});
+          } else {
+            video.pause();
+          }
+        }
+
+        document.querySelectorAll('.de-tip').forEach(function (article) {
+          syncPanel(article, article.classList.contains('is-open'));
+        });
+
+        document.querySelectorAll('.de-tip__trigger').forEach(function (btn) {
+          const article = btn.closest('.de-tip');
+          const body = article && article.querySelector('.de-tip__body');
+          if (!article || !body) return;
+
+          body.addEventListener('transitionend', function (event) {
+            if (event.target !== body) return;
+            if (event.propertyName !== 'grid-template-rows') return;
+            article.classList.remove('de-tip--animating');
+            if (!article.classList.contains('is-open')) return;
+            const video = body.querySelector('video');
+            if (video) video.play().catch(function () {});
+          });
+
+          btn.addEventListener('click', function () {
+            if (article.classList.contains('de-tip--animating')) return;
+            const willOpen = !article.classList.contains('is-open');
+            syncPanel(article, willOpen);
+            if (!reduceMotion) {
+              article.classList.add('de-tip--animating');
+            }
+          });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initDeTipAccordion);
+      } else {
+        initDeTipAccordion();
+      }
+
+      function copyTipCode(btn) {
+        const group = btn.closest('.code-block-group');
+        const code = group && group.querySelector('.code-block code');
+        if (!code) return;
+        navigator.clipboard.writeText(code.textContent).then(() => {
+          btn.classList.add('copied');
+          window.setTimeout(() => btn.classList.remove('copied'), 2000);
+        }).catch(() => {});
+      }
+
+      (function() {
+        const currentPath = window.location.pathname;
+        const navItems = document.querySelectorAll('.bottom-nav-item');
+        
+        navItems.forEach(item => {
+          const page = item.getAttribute('data-page');
+          const iconSpan = item.querySelector('.bottom-nav-icon');
+          
+          item.classList.remove('active');
+          
+          let isActive = false;
+          if (currentPath === '/' && page === 'home') {
+            isActive = true;
+            item.classList.add('active');
+          } else if (currentPath === '/about' && page === 'about') {
+            isActive = true;
+            item.classList.add('active');
+          } else if (currentPath === '/portfolio' && page === 'portfolio') {
+            isActive = true;
+            item.classList.add('active');
+          } else if (currentPath === '/resources' && page === 'resources') {
+            isActive = true;
+            item.classList.add('active');
+          } else if (currentPath === '/books' && page === 'books') {
+            isActive = true;
+            item.classList.add('active');
+          } else if (currentPath === '/photos' && page === 'photos') {
+            isActive = true;
+            item.classList.add('active');
+          }
+          
+          if (iconSpan) {
+            if (isActive) {
+              iconSpan.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="14" height="14" rx="4" fill="currentColor"/></svg>';
+            } else {
+              iconSpan.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="7" r="7" fill="currentColor"/></svg>';
+            }
+          }
+        });
+      })();
+    </script>
+    <script src="/hyper-text.749acdaa.js" defer></script>
+    <script src="/typing-animation.8e9891d8.js" defer></script>
+    <script src="/conversion-modal.6770f9d9.js" defer></script>
+      <script src="/haptic-feedback.5d9ed351.js" defer></script>
+      <script src="/side-nav.671a30b9.js"></script>
+    <script src="/cal-embed.1bbe08f1.js" defer></script>
+  </body>
+</html>

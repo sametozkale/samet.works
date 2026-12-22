@@ -677,6 +677,11 @@ app.get("/resources", (req, res) => {
   sendHtml(req, res, path.join(__dirname, "resources.html"));
 });
 
+
+app.get("/design-engineering-tips", (req, res) => {
+  sendHtml(req, res, path.join(__dirname, "design-engineering-tips.html"));
+});
+
 app.get("/design-engineer-tools", (req, res) => {
   sendHtml(req, res, path.join(__dirname, "design-engineer-tools.html"));
 });

@@ -1,0 +1,52 @@
+# Design Engineering Tips
+
+- Disable transitions while the theme switches
+> Short implementation notes published on the site. This file covers /design-engineering-tips.
+
+Base URL: https://samet.works/
+
+## Pages
+
+- [Design engineering tips](design-engineering-tips.md): Interface implementation notes (videos and code)
+
+## Tips on this page
+
+- Rotate and scale SVG shapes in place (transform-box: fill-box)
+- In a command menu, the highlight should move, not the list (scrollIntoView nearest)
+- Stop fading brand colour with opacity (solved alpha)
+- Don't animate width on a panel that holds text (overflow hidden uncover)
+- Don't read and write layout in the same loop (batch layout reads)
+- Let the page slide over the sidenav (page z-index over fixed nav)
+
+- Show the first frame before motion is ready (video poster, HTML before hydration)
+
+- Dark mode needs less contrast than you think (softer dark palette)
+
+- Pause WebGL video textures while things are moving
+
+- Cycle the toast instead of stacking them (dedupe + bounce)
+
+- Let textareas grow with the content (field-sizing: content)
+
+- Reduce backdrop blur while the user scrolls
+
+- Use blur and a tint instead of a flat overlay
+
+- Pin streaming chat with an overflow anchor, not scrollTo
+
+- Use tabular numbers on ticking timers
+
+- Fade the glass panel, not its parent
+
+- Give elastic drags a limit and resistance curve
+
+- Blink the menu row before you close
+
+- Use corner-shape for squircles
+
+- Keep text from scaling with Motion layout
+
+- Reserve scrollbar space before a modal opens
+
+Sources: Gabriel (@gabriell_lab), Olawale Balo (@walebuilds_), Batuhan (@batukrskl), Nichy (@0xnichy), Michael Filipiuk (@MichaelFilipiuk), Josh Puckett (@joshpuckett), Nick (@n___vc)
+

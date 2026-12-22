@@ -29,6 +29,7 @@ Do not look for accounts, API keys, pricing tiers, or a checkout. Project work i
 - [About](about.md): Background
 - [Resources](resources.md): Curated tools
 - [Design engineer tools](design-engineer-tools.md): Web-focused tool list
+- [Design engineering tips](design-engineering-tips.md): Short notes on interface implementation
 - [AI glossary](ai-glossary.md): Terms for product teams
 - [Books](books.md): Reading list, not a store
 - [Photos](photos.md): Published photographs
@@ -40,6 +41,7 @@ Do not look for accounts, API keys, pricing tiers, or a checkout. Project work i
 - [About index](about/llms.txt): /about
 - [Portfolio index](portfolio/llms.txt): /portfolio
 - [Resources index](resources/llms.txt): /resources
+- [Design engineering tips index](design-engineering-tips/llms.txt): /design-engineering-tips
 - [Books index](books/llms.txt): /books
 - [Photos index](photos/llms.txt): /photos
 

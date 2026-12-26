@@ -47,20 +47,41 @@
         line-height: 1.3;
       }
       .de-tip-source-card {
+        position: relative;
         display: flex;
         align-items: center;
         gap: 12px;
         min-width: 0;
-        padding: 10px 12px;
+        padding: 10px 40px 10px 12px;
         border: 1px solid #f4f4f4;
         border-radius: 16px;
         background: #fff;
         color: inherit;
         text-decoration: none;
       }
+      .de-tip-source-card::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        width: 16px;
+        height: 16px;
+        transform: translateY(-50%);
+        opacity: 0;
+        pointer-events: none;
+        background-color: #777;
+        transition: opacity 0.15s ease, background-color 0.15s ease;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3Cpolyline points='15 3 21 3 21 9'/%3E%3Cline x1='10' y1='14' x2='21' y2='3'/%3E%3C/svg%3E") center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3Cpolyline points='15 3 21 3 21 9'/%3E%3Cline x1='10' y1='14' x2='21' y2='3'/%3E%3C/svg%3E") center / contain no-repeat;
+      }
       .de-tip-source-card:hover {
         border-color: #e8e8e8;
         background: #fafafa;
+      }
+      .de-tip-source-card:hover::after,
+      .de-tip-source-card:focus-visible::after {
+        opacity: 1;
+        background-color: #0f172a;
       }
       .de-tip-source-card:focus-visible {
         outline: 2px solid #0089ff;
@@ -79,6 +100,7 @@
         display: flex;
         flex-direction: column;
         gap: 2px;
+        flex: 1;
         min-width: 0;
       }
       .de-tip-source-card__name {
@@ -156,7 +178,22 @@
         font: inherit;
         font-size: 14px;
         font-weight: 500;
+        font-family: 'Open Runde', sans-serif;
         cursor: pointer;
+        box-sizing: border-box;
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      }
+      .de-tip-download button:hover:not(:disabled) {
+        background-color: #0077e6;
+        border-color: #0077e6;
+        color: #fff;
+      }
+      .de-tip-download button:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+      .de-tip-download button:focus-visible {
+        outline: 2px solid #0089ff;
+        outline-offset: 2px;
       }
       .de-tip-download button:disabled {
         opacity: 0.6;
@@ -180,6 +217,131 @@
           height: 40px;
         }
       }
+
+      .de-tip-rail {
+        position: fixed;
+        top: 50%;
+        right: 16px;
+        z-index: 40;
+        transform: translateY(-50%);
+        width: min(380px, calc(100vw - 32px));
+        max-height: min(112px, 22vh);
+        pointer-events: none;
+      }
+      .de-tip-rail__scroll {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 12px;
+        width: 100%;
+        max-height: min(112px, 22vh);
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 6px 0;
+        pointer-events: none;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      .de-tip-rail__scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .de-tip-rail__item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        font: inherit;
+        color: inherit;
+        width: 28px;
+        height: 2px;
+        pointer-events: auto;
+      }
+      .de-tip-rail__item::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -6px;
+        bottom: -6px;
+      }
+      .de-tip-rail__label {
+        position: absolute;
+        right: 34px;
+        top: 50%;
+        opacity: 0;
+        transform: translate(6px, -50%);
+        color: #0089ff;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.25;
+        text-align: right;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: min(330px, calc(100vw - 80px));
+        padding: 3px 7px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.04);
+        transition: opacity 0.15s ease, transform 0.15s ease;
+        pointer-events: none;
+        z-index: 2;
+      }
+      .de-tip-rail__line {
+        flex-shrink: 0;
+        width: 14px;
+        height: 2px;
+        border-radius: 999px;
+        background: #d8d8d8;
+        transition: width 0.15s ease, background-color 0.15s ease;
+      }
+      .de-tip-rail__item.is-near .de-tip-rail__line {
+        width: 20px;
+      }
+      .de-tip-rail__item:hover .de-tip-rail__line,
+      .de-tip-rail__item:focus-visible .de-tip-rail__line,
+      .de-tip-rail__item.is-hot .de-tip-rail__line {
+        width: 26px;
+        background: #0089ff;
+      }
+      .de-tip-rail__item:hover .de-tip-rail__label,
+      .de-tip-rail__item:focus-visible .de-tip-rail__label,
+      .de-tip-rail__item.is-hot .de-tip-rail__label {
+        opacity: 1;
+        transform: translate(0, -50%);
+      }
+      .de-tip-rail__scroll.is-arrow-nav .de-tip-rail__item:not(.is-hot):hover .de-tip-rail__line {
+        width: 14px;
+        background: #d8d8d8;
+      }
+      .de-tip-rail__scroll.is-arrow-nav .de-tip-rail__item:not(.is-hot):hover .de-tip-rail__label {
+        opacity: 0;
+        transform: translate(6px, -50%);
+      }
+      .de-tip-rail__item:focus-visible {
+        outline: none;
+      }
+      .de-tip-rail__item:focus-visible .de-tip-rail__line {
+        box-shadow: 0 0 0 2px rgba(0, 137, 255, 0.25);
+      }
+      @media (max-width: 960px), (hover: none) and (pointer: coarse) {
+        .de-tip-rail {
+          display: none !important;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .de-tip-rail__label,
+        .de-tip-rail__line {
+          transition: none;
+        }
+      }
+
     </style>
     
     <title>Design Engineering Tips - Samet Özkale</title>
@@ -1688,7 +1850,7 @@
 
 
                 <section class="de-tip-sources" aria-labelledby="de-tip-sources-title">
-          <h2 class="de-tip-sources__title" id="de-tip-sources-title">Sources</h2>
+          <h2 class="de-tip-sources__title" id="de-tip-sources-title">Sources by</h2>
           <ul class="de-tip-sources__list">
             <li>
               <a class="de-tip-source-card" href="https://x.com/andreaskruszaki" target="_blank" rel="noopener noreferrer">
@@ -1947,7 +2109,12 @@
       </a>
     </nav>
 
-    <script>
+    
+    <nav class="de-tip-rail" id="de-tip-rail" aria-label="Jump to a tip">
+      <div class="de-tip-rail__scroll" id="de-tip-rail-scroll"></div>
+    </nav>
+
+<script>
 
       function initDeTipAccordion() {
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2164,6 +2331,179 @@
         });
       })();
 
+
+      (function initDeTipRail() {
+        const railScroll = document.getElementById('de-tip-rail-scroll');
+        if (!railScroll) return;
+        const articles = Array.from(document.querySelectorAll('.de-tip'));
+        if (!articles.length) return;
+
+        function scrollRailItemIntoView(item) {
+          if (!item) return;
+          const top = item.offsetTop;
+          const bottom = top + item.offsetHeight;
+          if (top < railScroll.scrollTop) railScroll.scrollTop = top - 4;
+          else if (bottom > railScroll.scrollTop + railScroll.clientHeight) {
+            railScroll.scrollTop = bottom - railScroll.clientHeight + 4;
+          }
+        }
+
+        function clearRailProximity() {
+          railScroll.querySelectorAll('.de-tip-rail__item').forEach(function (item) {
+            item.classList.remove('is-near', 'is-hot');
+          });
+        }
+
+        let railPointerInside = false;
+        let railHotIndex = 0;
+
+        function railItems() {
+          return railScroll.querySelectorAll('.de-tip-rail__item');
+        }
+
+        function setRailProximity(item) {
+          clearRailProximity();
+          if (!item) return;
+          item.classList.add('is-hot');
+          const prev = item.previousElementSibling;
+          const next = item.nextElementSibling;
+          if (prev) prev.classList.add('is-near');
+          if (next) next.classList.add('is-near');
+        }
+
+        function syncRailHotIndex(item) {
+          const items = Array.from(railItems());
+          const idx = items.indexOf(item);
+          if (idx >= 0) railHotIndex = idx;
+        }
+
+        function moveRailHot(delta) {
+          const items = Array.from(railItems());
+          if (!items.length) return;
+          railHotIndex = Math.max(0, Math.min(items.length - 1, railHotIndex + delta));
+          railScroll.classList.add('is-arrow-nav');
+          const item = items[railHotIndex];
+          setRailProximity(item);
+          scrollRailItemIntoView(item);
+        }
+
+        let railEngaged = false;
+
+        function leaveRailIfNeeded() {
+          window.requestAnimationFrame(function () {
+            if (railScroll.querySelector('.de-tip-rail__item:hover')) {
+              railPointerInside = true;
+              return;
+            }
+            railPointerInside = false;
+            if (!railScroll.classList.contains('is-arrow-nav')) {
+              railEngaged = false;
+              clearRailProximity();
+            }
+          });
+        }
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && railScroll.classList.contains('is-arrow-nav')) {
+            railScroll.classList.remove('is-arrow-nav');
+            railEngaged = false;
+            clearRailProximity();
+            return;
+          }
+          if (!railEngaged && !railPointerInside) return;
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+          const tag = (e.target && e.target.tagName) || '';
+          if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+          if (e.target && e.target.isContentEditable) return;
+          e.preventDefault();
+          railEngaged = true;
+          railPointerInside = true;
+          moveRailHot(e.key === 'ArrowDown' ? 1 : -1);
+        });
+
+        articles.forEach(function (article, index) {
+          const titleEl = article.querySelector('.de-tip__title');
+          const title = titleEl ? titleEl.textContent.trim() : 'Tip ' + (index + 1);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'de-tip-rail__item';
+          btn.setAttribute('aria-label', title);
+          btn.innerHTML =
+            '<span class="de-tip-rail__label">' + title.replace(/</g, '&lt;') + '</span>' +
+            '<span class="de-tip-rail__line" aria-hidden="true"></span>';
+          btn.addEventListener('click', function () {
+            const trigger = article.querySelector('.de-tip__trigger');
+            const jump = function () {
+              const top = Math.max(0, article.getBoundingClientRect().top + window.pageYOffset - 28);
+              window.scrollTo({ top: top, behavior: 'smooth' });
+              scrollRailItemIntoView(railScroll.children[index]);
+              window.setTimeout(function () {
+                const top2 = Math.max(0, article.getBoundingClientRect().top + window.pageYOffset - 28);
+                if (Math.abs(top2 - window.pageYOffset) > 10) {
+                  window.scrollTo({ top: top2, behavior: 'smooth' });
+                }
+              }, 420);
+            };
+            if (trigger && !article.classList.contains('is-open')) {
+              trigger.click();
+              window.setTimeout(jump, 520);
+            } else {
+              jump();
+            }
+          });
+          btn.addEventListener('mouseenter', function () {
+            railScroll.classList.remove('is-arrow-nav');
+            railEngaged = true;
+            railPointerInside = true;
+            railHotIndex = index;
+            setRailProximity(btn);
+          });
+          btn.addEventListener('mouseleave', function () {
+            leaveRailIfNeeded();
+          });
+          btn.addEventListener('focus', function () {
+            railHotIndex = index;
+            setRailProximity(btn);
+          });
+          btn.addEventListener('blur', function () {
+            if (!railScroll.contains(document.activeElement)) clearRailProximity();
+          });
+          railScroll.appendChild(btn);
+        });
+
+        if ('IntersectionObserver' in window) {
+          const visible = new Map();
+          const observer = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                visible.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0);
+              });
+              let best = null;
+              let bestScore = 0;
+              articles.forEach(function (article) {
+                const score = visible.get(article) || 0;
+                if (score > bestScore) {
+                  bestScore = score;
+                  best = article;
+                }
+              });
+              if (!best) return;
+              const idx = articles.indexOf(best);
+              railScroll.querySelectorAll('.de-tip-rail__item').forEach(function (item, i) {
+                item.classList.toggle('is-active', i === idx);
+              });
+              const activeItem = railScroll.children[idx];
+              scrollRailItemIntoView(activeItem);
+            },
+            { root: null, threshold: [0, 0.15, 0.35, 0.55, 0.75] }
+          );
+          articles.forEach(function (article) {
+            observer.observe(article);
+          });
+        }
+      })();
+
       function copyTipCode(btn) {
         const group = btn.closest('.code-block-group');
         const code = group && group.querySelector('.code-block code');
@@ -2221,5 +2561,6 @@
       <script src="/haptic-feedback.5d9ed351.js" defer></script>
       <script src="/side-nav.671a30b9.js"></script>
     <script src="/cal-embed.1bbe08f1.js" defer></script>
+
   </body>
 </html>

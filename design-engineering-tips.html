@@ -14,10 +14,173 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" /></noscript>
 <link rel="preload" href="/fonts.4357dbbd.css" as="style" />
     <link rel="preload" href="/styles.62bda1a2.css" as="style" />
+    <link rel="preload" href="/assets/design-engineering-tips/theme-switch-no-transition.jpg" as="image" fetchpriority="high" />
     <link rel="preload" href="/assets/fonts/OpenRunde-Medium.woff2" as="font" type="font/woff2" crossorigin />
     <link href="/fonts.4357dbbd.css" rel="stylesheet" />
     <link href="/styles.62bda1a2.css" rel="stylesheet" />
     <link href="/output.ac6b694c.css" rel="stylesheet" />
+    <style>
+      /* Closed tips stay cheap to render until opened. */
+      .de-tip:not(.is-open) {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 72px;
+      }
+
+      .de-tip__body {
+        transition-duration: 0.5s;
+      }
+      .de-tip__chevron {
+        transition-duration: 0.36s;
+      }
+
+      .de-tip-sources {
+        border-top: 0;
+      }
+
+      .de-tip-sources__list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .de-tip-sources__list li {
+        margin: 0;
+        line-height: 1.3;
+      }
+      .de-tip-source-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        padding: 10px 12px;
+        border: 1px solid #f4f4f4;
+        border-radius: 16px;
+        background: #fff;
+        color: inherit;
+        text-decoration: none;
+      }
+      .de-tip-source-card:hover {
+        border-color: #e8e8e8;
+        background: #fafafa;
+      }
+      .de-tip-source-card:focus-visible {
+        outline: 2px solid #0089ff;
+        outline-offset: 2px;
+      }
+      .de-tip-source-card img {
+        width: 40px;
+        height: 40px;
+        margin: 0;
+        border-radius: 999px;
+        object-fit: cover;
+        flex-shrink: 0;
+        background: #f4f4f4;
+      }
+      .de-tip-source-card__text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .de-tip-source-card__name {
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .de-tip-source-card__handle {
+        color: #777;
+        font-size: 12px;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      @media (max-width: 560px) {
+        .de-tip-sources__list {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .de-tip-download {
+        margin: 24px 0 0;
+      }
+      .de-tip-download__label {
+        display: block;
+        margin: 0 0 8px;
+        color: #777;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      .de-tip-download__row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: flex-start;
+      }
+      .de-tip-download input {
+        flex: 0 1 auto;
+        width: min(280px, 100%);
+        min-width: 0;
+        box-sizing: border-box;
+        appearance: none;
+        -webkit-appearance: none;
+        height: 40px;
+        padding: 12px;
+        margin: 0;
+        border: 1px solid #e8e8e8;
+        border-radius: 24px;
+        corner-shape: squircle;
+        background: #fff;
+        color: #0f172a;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 14px !important;
+      }
+      .de-tip-download input:focus {
+        outline: none;
+        border-color: #0089ff;
+      }
+      .de-tip-download button {
+        flex-shrink: 0;
+        height: 40px;
+        padding: 0 16px;
+        border: 1px solid #0089ff;
+        border-radius: 24px !important;
+        corner-shape: squircle;
+        background: #0089ff;
+        color: #fff;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .de-tip-download button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .de-tip-download__status {
+        margin: 8px 0 0;
+        color: #777;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      @media (max-width: 560px) {
+        .de-tip-download__row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .de-tip-download input,
+        .de-tip-download button {
+          flex: none;
+          width: 100%;
+          height: 40px;
+        }
+      }
+    </style>
     
     <title>Design Engineering Tips - Samet Özkale</title>
     <link
@@ -82,6 +245,17 @@
         <p class="text-base leading-relaxed mb-0" style="color: #777; margin-bottom: 0;">
           Short notes on the small implementation details that change how an interface looks and moves. Curated by <a href="/" class="prose-soft-link hover:text-slate-500">Samet Özkale</a>.
         </p>
+
+        <form class="de-tip-download" id="de-tip-download" method="post" action="/api/design-engineering-md" autocomplete="on" novalidate>
+          <label class="de-tip-download__label" for="de-tip-email">Download design-engineering.md</label>
+          <div class="de-tip-download__row">
+            <input id="de-tip-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Email" required readonly />
+            <button type="submit">Download</button>
+          </div>
+          <p class="de-tip-download__status" id="de-tip-download-status" hidden></p>
+        </form>
+
+
 
 
         <article class="de-tip is-open">
@@ -153,16 +327,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/transform-box.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/transform-box.jpg"
+              data-src="/assets/design-engineering-tips/transform-box.mp4"
               aria-label="Default transform origin compared with transform-box fill-box"
-            >
-              <source src="/assets/design-engineering-tips/transform-box.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -206,16 +378,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/scroll-into-view-nearest.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/scroll-into-view-nearest.jpg"
+              data-src="/assets/design-engineering-tips/scroll-into-view-nearest.mp4"
               aria-label="scrollIntoView block start compared with block nearest in a command menu"
-            >
-              <source src="/assets/design-engineering-tips/scroll-into-view-nearest.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -332,16 +502,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/panel-overflow-reveal.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/panel-overflow-reveal.jpg"
+              data-src="/assets/design-engineering-tips/panel-overflow-reveal.mp4"
               aria-label="Animating panel width compared with uncovering fixed-width text inside overflow hidden"
-            >
-              <source src="/assets/design-engineering-tips/panel-overflow-reveal.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -388,16 +556,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/layout-read-write-loop.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/layout-read-write-loop.jpg"
+              data-src="/assets/design-engineering-tips/layout-read-write-loop.mp4"
               aria-label="Layout thrashing from read-write in one loop compared with read-then-write batching"
-            >
-              <source src="/assets/design-engineering-tips/layout-read-write-loop.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -441,16 +607,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/sidenav-page-slide.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/sidenav-page-slide.jpg"
+              data-src="/assets/design-engineering-tips/sidenav-page-slide.mp4"
               aria-label="Sidenav and page both moving compared with the page sliding over a fixed nav panel"
-            >
-              <source src="/assets/design-engineering-tips/sidenav-page-slide.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -499,16 +663,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/video-poster-first-frame.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/video-poster-first-frame.jpg"
+              data-src="/assets/design-engineering-tips/video-poster-first-frame.mp4"
               aria-label="Empty video area without a poster compared with a poster showing the first frame until playback starts"
-            >
-              <source src="/assets/design-engineering-tips/video-poster-first-frame.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -554,16 +716,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/dark-mode-contrast.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/dark-mode-contrast.jpg"
+              data-src="/assets/design-engineering-tips/dark-mode-contrast.mp4"
               aria-label="Harsh black and white dark UI compared with softer contrast and surface layers"
-            >
-              <source src="/assets/design-engineering-tips/dark-mode-contrast.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -610,16 +770,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/webgl-video-texture-motion.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/webgl-video-texture-motion.jpg"
+              data-src="/assets/design-engineering-tips/webgl-video-texture-motion.mp4"
               aria-label="Unrestricted WebGL video uploads compared with pausing texture uploads during carousel motion"
-            >
-              <source src="/assets/design-engineering-tips/webgl-video-texture-motion.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -665,16 +823,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/toast-cycle-bounce.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/toast-cycle-bounce.jpg"
+              data-src="/assets/design-engineering-tips/toast-cycle-bounce.mp4"
               aria-label="Stacked toasts compared with a single toast that cycles with a bounce animation"
-            >
-              <source src="/assets/design-engineering-tips/toast-cycle-bounce.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -722,16 +878,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/textarea-field-sizing.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/textarea-field-sizing.jpg"
+              data-src="/assets/design-engineering-tips/textarea-field-sizing.mp4"
               aria-label="Fixed-height textarea with inner scroll compared with a textarea that grows with content"
-            >
-              <source src="/assets/design-engineering-tips/textarea-field-sizing.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -773,16 +927,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/backdrop-blur-on-scroll.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/backdrop-blur-on-scroll.jpg"
+              data-src="/assets/design-engineering-tips/backdrop-blur-on-scroll.mp4"
               aria-label="Heavy navbar blur while scrolling compared with reduced blur during motion"
-            >
-              <source src="/assets/design-engineering-tips/backdrop-blur-on-scroll.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -832,16 +984,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/modal-blur-tint.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/modal-blur-tint.jpg"
+              data-src="/assets/design-engineering-tips/modal-blur-tint.mp4"
               aria-label="Flat dark overlay compared with backdrop blur and a subtle gradient tint"
-            >
-              <source src="/assets/design-engineering-tips/modal-blur-tint.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -888,16 +1038,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/chat-overflow-anchor.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/chat-overflow-anchor.jpg"
+              data-src="/assets/design-engineering-tips/chat-overflow-anchor.mp4"
               aria-label="Chat that forces scroll on each chunk compared with overflow-anchor pinning"
-            >
-              <source src="/assets/design-engineering-tips/chat-overflow-anchor.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -944,16 +1092,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/tabular-nums-timer.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/tabular-nums-timer.jpg"
+              data-src="/assets/design-engineering-tips/tabular-nums-timer.mp4"
               aria-label="Timer with proportional digits shifting width compared with tabular-nums"
-            >
-              <source src="/assets/design-engineering-tips/tabular-nums-timer.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -995,16 +1141,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/glass-fade-self.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/glass-fade-self.jpg"
+              data-src="/assets/design-engineering-tips/glass-fade-self.mp4"
               aria-label="Frosted panel with parent opacity fade compared with opacity on the glass element"
-            >
-              <source src="/assets/design-engineering-tips/glass-fade-self.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -1047,16 +1191,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/rubber-band-drag.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/rubber-band-drag.jpg"
+              data-src="/assets/design-engineering-tips/rubber-band-drag.mp4"
               aria-label="Linear elastic drag compared with rubber-band curve that resists and caps stretch"
-            >
-              <source src="/assets/design-engineering-tips/rubber-band-drag.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -1097,16 +1239,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/menu-item-blink.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/menu-item-blink.jpg"
+              data-src="/assets/design-engineering-tips/menu-item-blink.mp4"
               aria-label="Menu that closes immediately compared with a brief row blink before dismiss"
-            >
-              <source src="/assets/design-engineering-tips/menu-item-blink.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -1204,16 +1344,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/motion-layout-text.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/motion-layout-text.jpg"
+              data-src="/assets/design-engineering-tips/motion-layout-text.mp4"
               aria-label="Text scaling with a Motion layout animation compared with layout position keeping the text size"
-            >
-              <source src="/assets/design-engineering-tips/motion-layout-text.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -1255,16 +1393,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/scrollbar-gutter-stable.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/scrollbar-gutter-stable.jpg"
+              data-src="/assets/design-engineering-tips/scrollbar-gutter-stable.mp4"
               aria-label="Page shifting when a modal hides the scrollbar compared with a stable scrollbar gutter"
-            >
-              <source src="/assets/design-engineering-tips/scrollbar-gutter-stable.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -1306,16 +1442,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/message-box-field-sizing.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/message-box-field-sizing.jpg"
+              data-src="/assets/design-engineering-tips/message-box-field-sizing.mp4"
               aria-label="A message box that stays one line compared with a composer that grows as you type using field-sizing content"
-            >
-              <source src="/assets/design-engineering-tips/message-box-field-sizing.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -1359,16 +1493,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/input-user-invalid.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/input-user-invalid.jpg"
+              data-src="/assets/design-engineering-tips/input-user-invalid.mp4"
               aria-label="An email field showing a red error border while typing compared with an error that appears only after leaving the field"
-            >
-              <source src="/assets/design-engineering-tips/input-user-invalid.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -1412,16 +1544,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/dialog-overscroll-contain.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/dialog-overscroll-contain.jpg"
+              data-src="/assets/design-engineering-tips/dialog-overscroll-contain.mp4"
               aria-label="Scrolling past the end of a dialog list moves the page behind compared with overscroll-behavior contain keeping the backdrop fixed"
-            >
-              <source src="/assets/design-engineering-tips/dialog-overscroll-contain.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -1465,16 +1595,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/accordion-grid-rows.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/accordion-grid-rows.jpg"
+              data-src="/assets/design-engineering-tips/accordion-grid-rows.mp4"
               aria-label="Accordion sections opening with a jerky height change compared with a smooth grid-template-rows transition"
-            >
-              <source src="/assets/design-engineering-tips/accordion-grid-rows.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -1526,16 +1654,14 @@
           </p>
           <figure class="de-tip__media">
             <video
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
-              poster="/assets/design-engineering-tips/button-user-select-none.jpg"
+              preload="none"
+              data-poster="/assets/design-engineering-tips/button-user-select-none.jpg"
+              data-src="/assets/design-engineering-tips/button-user-select-none.mp4"
               aria-label="Double-clicking a toggle selects its label text compared with user-select none leaving the label unhighlighted"
-            >
-              <source src="/assets/design-engineering-tips/button-user-select-none.mp4" type="video/mp4" />
-            </video>
+            ></video>
           </figure>
           <div class="code-block-group">
             <div class="code-block-header">
@@ -1561,45 +1687,91 @@
         </article>
 
 
-        <section class="de-tip-sources" aria-labelledby="de-tip-sources-title">
+                <section class="de-tip-sources" aria-labelledby="de-tip-sources-title">
           <h2 class="de-tip-sources__title" id="de-tip-sources-title">Sources</h2>
           <ul class="de-tip-sources__list">
-                        <li>
-              <a href="https://x.com/andreaskruszaki" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Andreas Kruszaki</a>
-              <span class="de-tip-sources__meta"> on X</span>
+            <li>
+              <a class="de-tip-source-card" href="https://x.com/andreaskruszaki" target="_blank" rel="noopener noreferrer">
+                <img src="/assets/design-engineering-tips/sources/andreaskruszaki.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" />
+                <span class="de-tip-source-card__text">
+                  <span class="de-tip-source-card__name">Andreas Kruszaki</span>
+                  <span class="de-tip-source-card__handle">@andreaskruszaki</span>
+                </span>
+              </a>
             </li>
             <li>
-              <a href="https://x.com/batukrskl" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Batuhan</a>
-              <span class="de-tip-sources__meta"> on X</span>
-            </li>
-<li>
-              <a href="https://x.com/gabriell_lab" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Gabriel</a>
-              <span class="de-tip-sources__meta"> on X</span>
-            </li>
-            <li>
-              <a href="https://x.com/joshpuckett" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Josh Puckett</a>
-              <span class="de-tip-sources__meta"> on X</span>
+              <a class="de-tip-source-card" href="https://x.com/batukrskl" target="_blank" rel="noopener noreferrer">
+                <img src="/assets/design-engineering-tips/sources/batukrskl.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" />
+                <span class="de-tip-source-card__text">
+                  <span class="de-tip-source-card__name">Batuhan</span>
+                  <span class="de-tip-source-card__handle">@batukrskl</span>
+                </span>
+              </a>
             </li>
             <li>
-              <a href="https://x.com/MichaelFilipiuk" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Michael Filipiuk</a>
-              <span class="de-tip-sources__meta"> on X</span>
+              <a class="de-tip-source-card" href="https://x.com/gabriell_lab" target="_blank" rel="noopener noreferrer">
+                <img src="/assets/design-engineering-tips/sources/gabriell_lab.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" />
+                <span class="de-tip-source-card__text">
+                  <span class="de-tip-source-card__name">Gabriel</span>
+                  <span class="de-tip-source-card__handle">@gabriell_lab</span>
+                </span>
+              </a>
             </li>
             <li>
-              <a href="https://x.com/0xnichy" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Nichy</a>
-              <span class="de-tip-sources__meta"> on X</span>
+              <a class="de-tip-source-card" href="https://x.com/joshpuckett" target="_blank" rel="noopener noreferrer">
+                <img src="/assets/design-engineering-tips/sources/joshpuckett.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" />
+                <span class="de-tip-source-card__text">
+                  <span class="de-tip-source-card__name">Josh Puckett</span>
+                  <span class="de-tip-source-card__handle">@joshpuckett</span>
+                </span>
+              </a>
             </li>
             <li>
-              <a href="https://x.com/n___vc" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Nick</a>
-              <span class="de-tip-sources__meta"> on X</span>
+              <a class="de-tip-source-card" href="https://x.com/MichaelFilipiuk" target="_blank" rel="noopener noreferrer">
+                <img src="/assets/design-engineering-tips/sources/MichaelFilipiuk.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" />
+                <span class="de-tip-source-card__text">
+                  <span class="de-tip-source-card__name">Michael Filipiuk</span>
+                  <span class="de-tip-source-card__handle">@MichaelFilipiuk</span>
+                </span>
+              </a>
             </li>
             <li>
-              <a href="https://x.com/walebuilds_" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Olawale Balo</a>
-              <span class="de-tip-sources__meta"> on X</span>
+              <a class="de-tip-source-card" href="https://x.com/0xnichy" target="_blank" rel="noopener noreferrer">
+                <img src="/assets/design-engineering-tips/sources/0xnichy.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" />
+                <span class="de-tip-source-card__text">
+                  <span class="de-tip-source-card__name">Nichy</span>
+                  <span class="de-tip-source-card__handle">@0xnichy</span>
+                </span>
+              </a>
             </li>
             <li>
-              <a href="https://x.com/sametozkale" target="_blank" rel="noopener noreferrer" class="prose-soft-link hover:text-slate-500">Samet Özkale</a>
-              <span class="de-tip-sources__meta"> on X</span>
-            </li></ul>
+              <a class="de-tip-source-card" href="https://x.com/n___vc" target="_blank" rel="noopener noreferrer">
+                <img src="/assets/design-engineering-tips/sources/n___vc.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" />
+                <span class="de-tip-source-card__text">
+                  <span class="de-tip-source-card__name">Nick</span>
+                  <span class="de-tip-source-card__handle">@n___vc</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="de-tip-source-card" href="https://x.com/walebuilds_" target="_blank" rel="noopener noreferrer">
+                <img src="/assets/design-engineering-tips/sources/walebuilds_.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" />
+                <span class="de-tip-source-card__text">
+                  <span class="de-tip-source-card__name">Olawale Balo</span>
+                  <span class="de-tip-source-card__handle">@walebuilds_</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="de-tip-source-card" href="https://x.com/sametozkale" target="_blank" rel="noopener noreferrer">
+                <img src="/assets/design-engineering-tips/sources/sametozkale.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" />
+                <span class="de-tip-source-card__text">
+                  <span class="de-tip-source-card__name">Samet Özkale</span>
+                  <span class="de-tip-source-card__handle">@sametozkale</span>
+                </span>
+              </a>
+            </li>
+          </ul>
         </section>
       </div>
 
@@ -1782,6 +1954,57 @@
         const tipsRoot = document.querySelector('.prose.max-w-prose');
         if (tipsRoot) tipsRoot.classList.add('de-tips--ready');
 
+        function connectionAllowsPrefetch() {
+          const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+          if (!connection) return true;
+          if (connection.saveData) return false;
+          return !/(^|-)2g$/.test(connection.effectiveType || '');
+        }
+
+        function ensurePoster(video) {
+          if (!video || video.poster || !video.dataset.poster) return;
+          video.poster = video.dataset.poster;
+        }
+
+        function ensureVideo(video) {
+          if (!video) return null;
+          ensurePoster(video);
+          if (video.dataset.loaded === '1') return video;
+          const src = video.dataset.src;
+          if (!src) {
+            video.dataset.loaded = '1';
+            return video;
+          }
+          const source = document.createElement('source');
+          source.src = src;
+          source.type = 'video/mp4';
+          video.appendChild(source);
+          video.preload = 'auto';
+          video.load();
+          video.dataset.loaded = '1';
+          return video;
+        }
+
+        function playVideo(video) {
+          if (!video) return;
+          ensureVideo(video);
+          const play = function () { video.play().catch(function () {}); };
+          if (video.readyState >= 2) play();
+          else video.addEventListener('loadeddata', play, { once: true });
+        }
+
+        function prefetchNextTip(article) {
+          if (!connectionAllowsPrefetch()) return;
+          const next = article.nextElementSibling;
+          if (!next || !next.classList.contains('de-tip')) return;
+          const run = function () {
+            const video = next.querySelector('video');
+            if (video) ensureVideo(video);
+          };
+          if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1200 });
+          else window.setTimeout(run, 400);
+        }
+
         function syncPanel(article, isOpen) {
           const btn = article.querySelector('.de-tip__trigger');
           const body = article.querySelector('.de-tip__body');
@@ -1800,7 +2023,8 @@
           const video = body.querySelector('video');
           if (!video) return;
           if (isOpen) {
-            if (reduceMotion) video.play().catch(function () {});
+            ensureVideo(video);
+            if (reduceMotion) playVideo(video);
           } else {
             video.pause();
           }
@@ -1810,27 +2034,71 @@
           syncPanel(article, article.classList.contains('is-open'));
         });
 
+        const firstOpen = document.querySelector('.de-tip.is-open');
+        if (firstOpen) {
+          const firstVideo = firstOpen.querySelector('video');
+          if (firstVideo) {
+            const startPrefetch = function () { prefetchNextTip(firstOpen); };
+            if (firstVideo.readyState >= 2) startPrefetch();
+            else firstVideo.addEventListener('loadeddata', startPrefetch, { once: true });
+          } else {
+            prefetchNextTip(firstOpen);
+          }
+        }
+
+        if ('IntersectionObserver' in window) {
+          const posterObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              const video = entry.target.querySelector('video');
+              if (video) ensurePoster(video);
+              posterObserver.unobserve(entry.target);
+            });
+          }, { rootMargin: '240px 0px' });
+          document.querySelectorAll('.de-tip').forEach(function (article) {
+            posterObserver.observe(article);
+          });
+        }
+
         document.querySelectorAll('.de-tip__trigger').forEach(function (btn) {
           const article = btn.closest('.de-tip');
           const body = article && article.querySelector('.de-tip__body');
           if (!article || !body) return;
+
+          const warm = function () {
+            const video = body.querySelector('video');
+            if (video) ensureVideo(video);
+          };
+          btn.addEventListener('pointerenter', warm);
+          btn.addEventListener('focus', warm);
 
           body.addEventListener('transitionend', function (event) {
             if (event.target !== body) return;
             if (event.propertyName !== 'grid-template-rows') return;
             article.classList.remove('de-tip--animating');
             if (!article.classList.contains('is-open')) return;
-            const video = body.querySelector('video');
-            if (video) video.play().catch(function () {});
+            playVideo(body.querySelector('video'));
+            prefetchNextTip(article);
           });
 
           btn.addEventListener('click', function () {
             if (article.classList.contains('de-tip--animating')) return;
             const willOpen = !article.classList.contains('is-open');
+            if (willOpen) warm();
             syncPanel(article, willOpen);
             if (!reduceMotion) {
               article.classList.add('de-tip--animating');
+            } else if (willOpen) {
+              prefetchNextTip(article);
             }
+          });
+        });
+
+        document.addEventListener('visibilitychange', function () {
+          document.querySelectorAll('.de-tip video').forEach(function (video) {
+            const article = video.closest('.de-tip');
+            if (document.hidden) video.pause();
+            else if (article && article.classList.contains('is-open')) playVideo(video);
           });
         });
       }
@@ -1840,6 +2108,61 @@
       } else {
         initDeTipAccordion();
       }
+
+
+      (function () {
+        const form = document.getElementById('de-tip-download');
+        if (!form) return;
+        const input = document.getElementById('de-tip-email');
+        input.addEventListener('focus', function unlockEmailAutofill() {
+          input.removeAttribute('readonly');
+          input.removeEventListener('focus', unlockEmailAutofill);
+        });
+        const status = document.getElementById('de-tip-download-status');
+        const button = form.querySelector('button');
+
+        function setStatus(message) {
+          status.hidden = !message;
+          status.textContent = message || '';
+        }
+
+        form.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          const email = (input.value || '').trim();
+          if (!email || !email.includes('@') || !email.includes('.')) {
+            setStatus('Enter a valid email to download the notes.');
+            input.focus();
+            return;
+          }
+          button.disabled = true;
+          setStatus('Preparing the download…');
+          try {
+            const response = await fetch('/api/design-engineering-md', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email }),
+            });
+            if (!response.ok) {
+              setStatus('Enter a valid email to download the notes.');
+              return;
+            }
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'design-engineering.md';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+            setStatus('design-engineering.md downloaded.');
+          } catch (error) {
+            setStatus('The download could not start. Try again.');
+          } finally {
+            button.disabled = false;
+          }
+        });
+      })();
 
       function copyTipCode(btn) {
         const group = btn.closest('.code-block-group');

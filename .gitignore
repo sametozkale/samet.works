@@ -16,3 +16,5 @@ server.log
 .DS_Store
 .DS_Store.env
 .env
+.vercel
+.env*

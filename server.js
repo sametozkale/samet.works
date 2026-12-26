@@ -14,6 +14,11 @@ const fsSync = require("fs");
 const crypto = require("crypto");
 const path = require("path");
 const { google } = require("googleapis");
+const {
+  NOTION_EMAIL_SOURCES,
+  notionConfigured,
+  saveEmailToNotion,
+} = require("./notion-email-capture");
 // Node.js 18+ has built-in fetch, no need for node-fetch
 
 const app = express();
@@ -530,6 +535,55 @@ app.get("/api/track-preview", async (req, res) => {
   }
 });
 
+
+async function appendEmailToGoogleSheets(email) {
+  const SPREADSHEET_ID = process.env.GOOGLE_SHEET_ID || "";
+  const SHEET_NAME = process.env.SHEET_NAME || "Emails";
+  if (!SPREADSHEET_ID || !process.env.GOOGLE_SERVICE_ACCOUNT_KEY) {
+    return { ok: false, skipped: true, reason: "sheets_not_configured" };
+  }
+  const serviceAccountKey = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_KEY);
+  const auth = new google.auth.GoogleAuth({
+    credentials: serviceAccountKey,
+    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
+  });
+  const sheets = google.sheets({ version: "v4", auth });
+  await sheets.spreadsheets.values.append({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${SHEET_NAME}!A:B`,
+    valueInputOption: "RAW",
+    insertDataOption: "INSERT_ROWS",
+    resource: { values: [[email, new Date().toISOString()]] },
+  });
+  return { ok: true };
+}
+
+async function persistEmailCapture(email, sourceName) {
+  let stored = false;
+  if (notionConfigured()) {
+    try {
+      await saveEmailToNotion(email, sourceName);
+      console.log("Email saved to Notion:", email, "(" + sourceName + ")");
+      stored = true;
+    } catch (notionError) {
+      console.error("Error saving to Notion:", notionError.message);
+    }
+  }
+  try {
+    const sheetsResult = await appendEmailToGoogleSheets(email);
+    if (sheetsResult.ok) {
+      console.log("Email saved to Google Sheets:", email);
+      stored = true;
+    }
+  } catch (sheetsError) {
+    console.error("Error saving to Google Sheets:", sheetsError.message);
+  }
+  if (!stored) {
+    console.log("Email received (no storage backend):", email, "(" + sourceName + ")");
+  }
+  return stored;
+}
+
 // Email submission API
 app.post("/api/submit-email", async (req, res) => {
   try {
@@ -539,46 +593,12 @@ app.post("/api/submit-email", async (req, res) => {
       return res.status(400).json({ error: "Invalid email format", code: "invalid_email", hint: "Send JSON { \"email\": \"name@example.com\" }." });
     }
 
-    // Google Sheets configuration
-    const SPREADSHEET_ID = process.env.GOOGLE_SHEET_ID || "";
-    const SHEET_NAME = process.env.SHEET_NAME || "Emails";
-
-    // If Google Sheets credentials are not configured, just log and return success
-    if (!SPREADSHEET_ID || !process.env.GOOGLE_SERVICE_ACCOUNT_KEY) {
-      console.log("Email received (Google Sheets not configured):", email);
-      return res.json({ success: true, message: "Email received" });
-    }
-
-    try {
-      // Parse service account key from environment variable
-      const serviceAccountKey = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_KEY);
-      
-      // Authenticate with Google Sheets API
-      const auth = new google.auth.GoogleAuth({
-        credentials: serviceAccountKey,
-        scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-      });
-
-      const sheets = google.sheets({ version: "v4", auth });
-
-      // Append email to the sheet
-      const result = await sheets.spreadsheets.values.append({
-        spreadsheetId: SPREADSHEET_ID,
-        range: `${SHEET_NAME}!A:B`,
-        valueInputOption: "RAW",
-        insertDataOption: "INSERT_ROWS",
-        resource: {
-          values: [[email, new Date().toISOString()]],
-        },
-      });
-
-      console.log("Email saved to Google Sheets:", email);
-      res.json({ success: true, message: "Email saved successfully" });
-    } catch (sheetsError) {
-      console.error("Error saving to Google Sheets:", sheetsError.message);
-      // Still return success to allow user access
-      res.json({ success: true, message: "Email received (storage failed)" });
-    }
+    const source =
+      (req.body && req.body.source) === "newsletter"
+        ? NOTION_EMAIL_SOURCES.newsletter
+        : NOTION_EMAIL_SOURCES.general;
+    await persistEmailCapture(email, source);
+    res.json({ success: true, message: "Email received" });
   } catch (error) {
     console.error("Error in /api/submit-email:", error);
     // Return success anyway to allow access
@@ -677,6 +697,31 @@ app.get("/resources", (req, res) => {
   sendHtml(req, res, path.join(__dirname, "resources.html"));
 });
 
+
+
+app.post("/api/design-engineering-md", async (req, res) => {
+  try {
+    const email = String((req.body && req.body.email) || "").trim();
+    if (!email || !email.includes("@") || !email.includes(".")) {
+      return res.status(400).json({ error: "Invalid email format", code: "invalid_email" });
+    }
+
+    await persistEmailCapture(
+      email,
+      NOTION_EMAIL_SOURCES.designEngineeringDownload
+    );
+
+    const filePath = path.join(__dirname, "design-engineering.md");
+    const body = fsSync.readFileSync(filePath);
+    res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="design-engineering.md"');
+    res.setHeader("Cache-Control", "no-store");
+    return res.send(body);
+  } catch (error) {
+    console.error("Error in /api/design-engineering-md:", error);
+    return res.status(500).json({ error: "Could not prepare the download" });
+  }
+});
 
 app.get("/design-engineering-tips", (req, res) => {
   sendHtml(req, res, path.join(__dirname, "design-engineering-tips.html"));

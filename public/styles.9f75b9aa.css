@@ -4678,6 +4678,10 @@ picture {
   overflow-anchor: none;
 }
 
+.de-tip:has(+ .de-tip) {
+  padding-bottom: 28px;
+}
+
 .de-tip + .de-tip {
   margin-top: 0;
   padding-top: 28px;
@@ -4718,7 +4722,7 @@ picture {
   flex-shrink: 0;
   margin-top: 1px;
   color: #a1a1aa;
-  transition: transform 0.2s ease, color 0.2s ease;
+  transition: transform 0.36s ease, color 0.36s ease;
 }
 
 .de-tip.is-open .de-tip__chevron {
@@ -4736,7 +4740,7 @@ picture {
   grid-template-rows: 0fr;
   contain: layout style;
   overflow: hidden;
-  transition: grid-template-rows 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+  transition: grid-template-rows 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .prose.max-w-prose.de-tips--ready .de-tip:not(.is-open) .de-tip__body {
@@ -4931,7 +4935,6 @@ picture {
 .de-tip-sources {
   margin-top: 64px;
   padding-top: 32px;
-  border-top: 1px solid #f2f2f2;
 }
 
 .de-tip-sources__title {
@@ -5089,5 +5092,159 @@ picture {
 @media (max-width: 640px) {
   .de-tip-alpha-compare {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Home — Design Engineering resource cards */
+.de-home-resource-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.de-home-resource-card {
+  --de-home-card-padding: 16px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 120px;
+  padding: var(--de-home-card-padding);
+  background-color: #fff;
+  border: 1px solid #f4f4f4;
+  border-radius: 16px;
+  text-decoration: none;
+  color: #1e293b;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s ease;
+}
+
+.de-home-resource-card--tools {
+  --de-home-card-accent: #0089ff;
+  --de-home-card-shimmer: #a9d8ff;
+  --de-home-card-hover-border: #cfe3f6;
+}
+
+.de-home-resource-card--tips {
+  --de-home-card-accent: #16a34a;
+  --de-home-card-shimmer: #a8e8ba;
+  --de-home-card-hover-border: #d0e8d7;
+}
+
+.de-home-resource-card:hover {
+  border-color: var(--de-home-card-hover-border);
+  color: #1e293b !important;
+}
+
+.de-home-resource-card:focus-visible {
+  outline: 2px solid #0089ff;
+  outline-offset: 3px;
+}
+
+.de-home-resource-card__title {
+  font-family: "Open Runde", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.de-home-resource-card__sketch {
+  position: absolute;
+  top: var(--de-home-card-padding);
+  left: var(--de-home-card-padding);
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  color: var(--de-home-card-accent);
+}
+
+.de-home-resource-card__arrow {
+  position: absolute;
+  top: var(--de-home-card-padding);
+  right: var(--de-home-card-padding);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #17181a;
+  opacity: 0;
+  transform: translate(-5px, 5px);
+  transition: opacity 0.28s ease, transform 0.28s ease, color 0.2s ease;
+  pointer-events: none;
+}
+
+.de-home-resource-card:hover .de-home-resource-card__arrow,
+.de-home-resource-card:focus-visible .de-home-resource-card__arrow {
+  color: var(--de-home-card-accent);
+}
+
+.de-home-resource-card:hover .de-home-resource-card__arrow,
+.de-home-resource-card:focus-visible .de-home-resource-card__arrow {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .de-home-resource-card__title {
+    background-image: linear-gradient(
+      90deg,
+      var(--de-home-card-accent) 0%,
+      var(--de-home-card-accent) 40%,
+      var(--de-home-card-shimmer) 46%,
+      var(--de-home-card-accent) 49%,
+      #1e293b 57%,
+      #1e293b 100%
+    );
+    background-size: 250% 100%;
+    background-repeat: no-repeat;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: background-position 640ms cubic-bezier(0.22, 0.8, 0.28, 1);
+  }
+
+  .de-home-resource-card:hover .de-home-resource-card__title,
+  .de-home-resource-card:focus-visible .de-home-resource-card__title {
+    background-position: 0% 0;
+  }
+}
+
+@supports not ((background-clip: text) or (-webkit-background-clip: text)) {
+  .de-home-resource-card:hover .de-home-resource-card__title,
+  .de-home-resource-card:focus-visible .de-home-resource-card__title {
+    color: var(--de-home-card-accent);
+  }
+}
+
+@media (forced-colors: active) {
+  .de-home-resource-card__title {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .de-home-resource-card {
+    transition: none;
+  }
+
+  .de-home-resource-card__title {
+    transition: none;
+  }
+
+  .de-home-resource-card__arrow {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .de-home-resource-cards {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
